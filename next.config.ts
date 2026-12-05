@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", "sharp"],
+  outputFileTracingIncludes: {
+    "/*": ["./config/supabase-ca.crt"],
+  },
   async headers() {
     return [
       {

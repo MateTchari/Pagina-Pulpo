@@ -19,7 +19,10 @@ test("Supabase exige TLS sin perder credenciales ni otros parámetros", () => {
     assert.equal(normalized.searchParams.has("ssl"), false);
   }
   const explicit = `${original}&sslmode=verify-full`;
-  assert.equal(databaseUrl(explicit), explicit);
+  assert.equal(new URL(databaseUrl(explicit)).searchParams.get("sslmode"), "verify-full");
+  assert.match(secure.searchParams.get("sslrootcert")!, /supabase-ca\.crt$/);
+  const custom = new URL(databaseUrl(`${explicit}&sslrootcert=custom.crt`));
+  assert.equal(custom.searchParams.get("sslrootcert"), "custom.crt");
   const local = "postgresql://user:pass@127.0.0.1:5432/tienda";
   assert.equal(databaseUrl(local), local);
   const unrelated = "postgresql://user:pass@supabase.com.example.org:5432/tienda";

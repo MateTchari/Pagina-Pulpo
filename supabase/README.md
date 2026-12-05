@@ -25,7 +25,7 @@ En Supabase usá **Connect**, copiando las cadenas completas que muestra tu proy
 - `DIRECT_URL`: conexión **Session pooler**, puerto **5432**, para las migraciones. La conexión directa también sirve si el entorno tiene acceso IPv6, o IPv4 cuando esté disponible.
 - Agregá `sslmode=require` a la cadena si no está presente, conservando cualquier otro parámetro que entregue el proveedor. Los caracteres especiales de la contraseña deben estar codificados para URL.
 
-La aplicación y Prisma normalizan las conexiones a hosts de Supabase: si falta SSL o está desactivado, usan `sslmode=verify-full`. No desactivan la verificación de certificados. Las bases locales conservan su configuración original.
+La aplicación y Prisma normalizan las conexiones a hosts de Supabase: si falta SSL o está desactivado, usan `sslmode=verify-full`. Incluyen la autoridad pública de Supabase desde `config/supabase-ca.crt` si no hay un `sslrootcert` explícito. No desactivan la verificación de certificados. Las bases locales conservan su configuración original.
 - `BETTER_AUTH_SECRET`: secreto aleatorio largo.
 - `BETTER_AUTH_URL` y `NEXT_PUBLIC_APP_URL`: el dominio HTTPS de la tienda.
 

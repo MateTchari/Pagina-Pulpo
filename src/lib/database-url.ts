@@ -18,5 +18,10 @@ export function databaseUrl(value: string): string {
   }
   // A conflicting boolean option must not turn TLS off.
   url.searchParams.delete("ssl");
+  if (!url.searchParams.has("sslrootcert")) {
+    url.searchParams.set("sslrootcert", path.join(process.cwd(), "config", "supabase-ca.crt"));
+  }
   return url.toString();
 }
+import path from "node:path";
+
