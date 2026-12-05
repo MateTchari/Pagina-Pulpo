@@ -24,6 +24,8 @@ En Supabase usá **Connect**, copiando las cadenas completas que muestra tu proy
 - `DATABASE_URL`: conexión **Transaction pooler**, puerto **6543**, con la contraseña PostgreSQL del proyecto. Usada por Prisma desde las funciones de Vercel.
 - `DIRECT_URL`: conexión **Session pooler**, puerto **5432**, para las migraciones. La conexión directa también sirve si el entorno tiene acceso IPv6, o IPv4 cuando esté disponible.
 - Agregá `sslmode=require` a la cadena si no está presente, conservando cualquier otro parámetro que entregue el proveedor. Los caracteres especiales de la contraseña deben estar codificados para URL.
+
+La aplicación y Prisma normalizan las conexiones a hosts de Supabase: si falta SSL o está desactivado, usan `sslmode=verify-full`. No desactivan la verificación de certificados. Las bases locales conservan su configuración original.
 - `BETTER_AUTH_SECRET`: secreto aleatorio largo.
 - `BETTER_AUTH_URL` y `NEXT_PUBLIC_APP_URL`: el dominio HTTPS de la tienda.
 

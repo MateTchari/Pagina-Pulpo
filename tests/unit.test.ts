@@ -4,6 +4,29 @@ import { margins } from "../src/lib/money";
 import { addLine, type CartLine } from "../src/lib/cart";
 import { checkoutSchema, productSchema } from "../src/lib/validation";
 import { transitions } from "../src/lib/order-state";
+import { databaseUrl } from "../src/lib/database-url";
+
+test("Supabase exige TLS sin perder credenciales ni otros parámetros", () => {
+  const original = "postgresql://postgres.test:p%40ss@aws-0-us-west-2.pooler.supabase.com:6543/postgres?application_name=santos";
+  const secure = new URL(databaseUrl(original));
+  assert.equal(secure.searchParams.get("sslmode"), "verify-full");
+  assert.equal(secure.searchParams.get("application_name"), "santos");
+  assert.equal(secure.password, "p%40ss");
+  assert.equal(secure.port, "6543");
+  for (const mode of ["disable", "allow", "prefer", "no-verify"]) {
+    const normalized = new URL(databaseUrl(`${original}&sslmode=${mode}&ssl=0`));
+    assert.equal(normalized.searchParams.get("sslmode"), "verify-full");
+    assert.equal(normalized.searchParams.has("ssl"), false);
+  }
+  const explicit = `${original}&sslmode=verify-full`;
+  assert.equal(databaseUrl(explicit), explicit);
+  const local = "postgresql://user:pass@127.0.0.1:5432/tienda";
+  assert.equal(databaseUrl(local), local);
+  const unrelated = "postgresql://user:pass@supabase.com.example.org:5432/tienda";
+  assert.equal(databaseUrl(unrelated), unrelated);
+  assert.throws(() => databaseUrl("secret-invalid-url"), (error: Error) =>
+    !error.message.includes("secret-invalid-url"));
+});
 test("margen y recargo son distintos y contemplan división por cero", () => {
   assert.deepEqual(margins(100, 60), {
     profit: 40,
