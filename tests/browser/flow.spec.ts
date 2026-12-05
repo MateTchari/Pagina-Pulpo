@@ -2,6 +2,8 @@ import { test, expect } from "@playwright/test";
 import { createDb } from "../../src/lib/db";
 import { hashPassword } from "better-auth/crypto";
 import sharp from "sharp";
+import { readFile } from "node:fs/promises";
+import readExcelFile from "read-excel-file/node";
 const db = createDb(),
   email = "browser@example.com",
   password = crypto.randomUUID() + "!Strong";
@@ -65,6 +67,34 @@ test("acceso privado y protecciones de escritura", async ({
     data: { customerEmail: "invalido" },
   });
   expect(malformed.status()).toBe(400);
+  const exportDenied = await request.post("/api/admin/export", {
+    headers: { Origin: "http://localhost:3001" },
+    data: { datasets: [{ key: "orders", columns: ["id"] }] },
+  });
+  expect(exportDenied.status()).toBe(401);
+  await page.goto("/");
+  await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Instagram de SANTOS" }),
+  ).toHaveAttribute("href", "https://www.instagram.com/santos.concept/");
+  await expect(
+    page.getByRole("link", { name: "WhatsApp de SANTOS" }),
+  ).toHaveAttribute("href", "https://wa.me/5491158066539");
+  await page
+    .getByRole("link", { name: "Bajar a los productos destacados" })
+    .click();
+  await expect(page).toHaveURL(/#coleccion$/);
+  await expect
+    .poll(() =>
+      page
+        .locator("#coleccion")
+        .evaluate((e) => Math.abs(e.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(60);
+  await page.goto("/admin/demo");
+  await expect(
+    page.getByRole("heading", { name: "No encontramos esta página." }),
+  ).toBeVisible();
 });
 test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2, venta y cancelación", async ({
   page,
@@ -183,6 +213,59 @@ test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2
   await expect(
     page.getByRole("heading", { name: "Productos más vendidos y márgenes" }),
   ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Exportar a Excel", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Exportar a Excel." }),
+  ).toBeVisible();
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date());
+  await page.getByLabel("Desde", { exact: true }).fill(today);
+  await page.getByLabel("Hasta (inclusive)", { exact: true }).fill(today);
+  await page.locator("#export-status").selectOption("CONFIRMED");
+  await page
+    .locator("#export-product")
+    .selectOption({ label: "Remera navegador" });
+  const orderFields = page
+    .locator(".export-dataset")
+    .filter({
+      has: page.getByRole("checkbox", { name: "Incluir Pedidos", exact: true }),
+    });
+  await orderFields.getByRole("button", { name: "Limpiar selección" }).click();
+  await orderFields
+    .getByRole("checkbox", { name: "ID del pedido", exact: true })
+    .check();
+  await orderFields
+    .getByRole("checkbox", { name: "Total del pedido", exact: true })
+    .check();
+  await orderFields
+    .getByRole("checkbox", { name: "Moneda", exact: true })
+    .check();
+  await page.screenshot({
+    path: "test-results/exportacion-excel.png",
+    fullPage: true,
+  });
+  const downloadEvent = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Descargar Excel (.xlsx)", exact: true })
+    .click();
+  const downloaded = await downloadEvent,
+    downloadPath = await downloaded.path();
+  expect(downloadPath).toBeTruthy();
+  const sheets = await readExcelFile(await readFile(downloadPath!));
+  const sales = sheets.find((s) => s.sheet === "Pedidos")!;
+  expect(sales.data).toEqual([
+    ["ID del pedido", "Total del pedido", "Moneda"],
+    [order.id, 30000, "ARS"],
+  ]);
+  expect(JSON.stringify(sheets)).not.toContain("cliente@example.com");
+  const badOrigin = await page.request.post("/api/admin/export", {
+    headers: { Origin: "https://intruso.example" },
+    data: { datasets: [{ key: "orders", columns: ["id"] }] },
+  });
+  expect(badOrigin.status()).toBe(403);
   await page.goto(`/admin/ventas/${order.id}`);
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Cancelado", exact: true }).click();

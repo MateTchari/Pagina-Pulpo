@@ -11,11 +11,6 @@ import { settings } from "@/lib/services";
 import { ProductCard } from "@/components/product-card";
 import { Empty } from "@/components/ui";
 import { Brand } from "@/components/brand";
-import { isDemoMode } from "@/lib/mode";
-import {
-  DemoProductGrid,
-  DemoBusinessDescription,
-} from "@/components/demo-store";
 export default async function Home() {
   const s = await settings();
   const products = await storeProducts({}, true);
@@ -40,11 +35,15 @@ export default async function Home() {
           <Link className="button" href="/tienda">
             Explorar la colección <ArrowUpRight size={20} />
           </Link>
-          <div className="hero-caption">
+          <a
+            className="hero-caption"
+            href="#coleccion"
+            aria-label="Bajar a los productos destacados"
+          >
             <span>DISEÑOS CON IDENTIDAD</span>
             <ArrowDown size={17} />
             <span>PARA TODOS LOS DÍAS</span>
-          </div>
+          </a>
         </div>
         <div
           className="hero-art"
@@ -77,7 +76,7 @@ export default async function Home() {
         <Brand mark light />
         <span>HECHO PARA VOS</span>
       </div>
-      <section className="section">
+      <section className="section" id="coleccion">
         <div className="section-heading">
           <div>
             <span className="eyebrow">LA SELECCIÓN DEL ESTUDIO</span>
@@ -87,9 +86,7 @@ export default async function Home() {
             Ver toda la colección <ArrowUpRight size={18} />
           </Link>
         </div>
-        {isDemoMode() ? (
-          <DemoProductGrid featured />
-        ) : products.length ? (
+        {products.length ? (
           <div className="product-grid">
             {products.map((p) => (
               <ProductCard key={p.id} product={p} currency={s.currency} />
@@ -108,7 +105,7 @@ export default async function Home() {
           <br />
           también cuenta <em>tu historia.</em>
         </h2>
-        <p>{isDemoMode() ? <DemoBusinessDescription /> : s.description}</p>
+        <p>{s.description}</p>
         <div className="values">
           <div>
             <Shirt />

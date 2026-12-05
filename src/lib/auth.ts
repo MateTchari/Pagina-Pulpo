@@ -1,7 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { db } from "./db";
-import { isDemoMode } from "./mode";
 function createAuth() {
   return betterAuth({
     database: prismaAdapter(db, { provider: "postgresql" }),
@@ -25,7 +24,5 @@ function createAuth() {
 }
 let instance: ReturnType<typeof createAuth> | undefined;
 export function getAuth() {
-  if (isDemoMode())
-    throw new Error("La autenticación no está disponible en modo demo.");
   return (instance ??= createAuth());
 }

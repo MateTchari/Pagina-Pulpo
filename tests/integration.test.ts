@@ -1,5 +1,4 @@
 import "dotenv/config";
-process.env.APP_MODE = "live";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -15,6 +14,7 @@ if (
 if (process.env.TEST_DATABASE_URL === process.env.DATABASE_URL)
   throw new Error("No ejecutar contra la base de trabajo.");
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+process.env.DIRECT_URL = process.env.TEST_DATABASE_URL;
 const { db } = await import("../src/lib/db");
 const {
   saveProduct,
@@ -26,6 +26,8 @@ const {
 } = await import("../src/lib/services");
 const { getAuth } = await import("../src/lib/auth");
 const auth = getAuth();
+const { createExcelExport } = await import("../src/lib/excel-export");
+const { default: readExcelFile } = await import("read-excel-file/node");
 const adminId = crypto.randomUUID();
 const password = crypto.randomUUID() + "!aB1";
 const base = {
@@ -363,4 +365,146 @@ test("restricciones PostgreSQL y persistencia entre conexiones", async () => {
   } finally {
     await independent.$disconnect();
   }
+});
+
+test("Excel real: filtros de fecha argentina, estado, producto, columnas y estadísticas", async () => {
+  const p = await saveProduct(
+    {
+      ...base,
+      name: "Producto exportación",
+      slug: "producto-exportacion",
+      variants: [
+        {
+          ...base.variants[0],
+          sku: "EXPORT-M",
+          price: 123.45,
+          cost: 44.44,
+          minStock: 9,
+        },
+      ],
+    },
+    adminId,
+  );
+  const v = await db.variant.findFirstOrThrow({ where: { productId: p.id } });
+  await adjustStock(
+    { variantId: v.id, quantity: 10, reason: "Ingreso para exportación" },
+    adminId,
+  );
+  const create = () =>
+    createOrder({ ...buyer(), items: [{ variantId: v.id, quantity: 2 }] });
+  const a = await create(),
+    b = await create(),
+    c = await create();
+  const first = await db.order.findUniqueOrThrow({
+      where: { publicToken: a.token },
+    }),
+    pending = await db.order.findUniqueOrThrow({
+      where: { publicToken: b.token },
+    }),
+    cancelled = await db.order.findUniqueOrThrow({
+      where: { publicToken: c.token },
+    });
+  await changeOrderStatus(first.id, "CONFIRMED", adminId);
+  await changeOrderStatus(cancelled.id, "CANCELLED", adminId);
+  await db.order.update({
+    where: { id: first.id },
+    data: {
+      createdAt: new Date("2026-12-04T02:59:59.999Z"),
+      confirmedAt: new Date("2026-12-04T03:00:00Z"),
+    },
+  });
+  await db.order.update({
+    where: { id: pending.id },
+    data: { createdAt: new Date("2026-12-05T02:59:59.999Z") },
+  });
+  await db.order.update({
+    where: { id: cancelled.id },
+    data: { createdAt: new Date("2026-12-05T03:00:00Z") },
+  });
+  const filters = { productId: p.id, from: "2026-12-04", to: "2026-12-04" };
+  const orders = await readExcelFile(
+    await createExcelExport({
+      ...filters,
+      datasets: [{ key: "orders", columns: ["id", "total"] }],
+    }),
+  );
+  const orderRows = orders.find((s) => s.sheet === "Pedidos")!.data;
+  assert.deepEqual(orderRows, [
+    ["ID del pedido", "Total del pedido"],
+    [pending.id, 246.9],
+  ]);
+  assert.equal(JSON.stringify(orders).includes("cliente@example.com"), false);
+  const confirmed = await readExcelFile(
+    await createExcelExport({
+      ...filters,
+      dateBasis: "confirmedAt",
+      status: "CONFIRMED",
+      datasets: [
+        { key: "orders", columns: ["id"] },
+        {
+          key: "statistics",
+          columns: ["orders", "units", "revenue", "cost", "profit"],
+        },
+      ],
+    }),
+  );
+  assert.deepEqual(confirmed.find((s) => s.sheet === "Pedidos")!.data, [
+    ["ID del pedido"],
+    [first.id],
+  ]);
+  assert.deepEqual(
+    confirmed.find((s) => s.sheet === "Estadísticas diarias")!.data[1],
+    [1, 2, 246.9, 88.88, 158.02],
+  );
+  const snapshot = await readExcelFile(
+    await createExcelExport({
+      ...filters,
+      from: "2030-01-01",
+      to: "2030-01-02",
+      stock: "low",
+      datasets: [{ key: "inventory", columns: ["sku", "stock"] }],
+    }),
+  );
+  assert.deepEqual(
+    snapshot.find((s) => s.sheet === "Inventario actual")!.data,
+    [
+      ["SKU", "Stock actual"],
+      ["EXPORT-M", 8],
+    ],
+  );
+  const empty = await readExcelFile(
+    await createExcelExport({
+      ...filters,
+      status: "PENDING",
+      datasets: [{ key: "statistics", columns: ["revenue"] }],
+    }),
+  );
+  assert.equal(
+    empty.find((s) => s.sheet === "Estadísticas diarias")!.data.length,
+    1,
+  );
+});
+
+test("exportación rechaza el exceso de filas en lugar de truncarlas", async () => {
+  const v = await db.variant.findFirstOrThrow({ where: { sku: "EXPORT-M" } });
+  await db.stockMovement.createMany({
+    data: Array.from({ length: 5001 }, (_, i) => ({
+      id: `export-limit-${i}`,
+      variantId: v.id,
+      quantity: 1,
+      reason: "Fixture de límite",
+      createdAt: new Date("2031-01-01T12:00:00Z"),
+    })),
+  });
+  await assert.rejects(
+    () =>
+      createExcelExport({
+        productId: v.productId,
+        from: "2031-01-01",
+        to: "2031-01-01",
+        datasets: [{ key: "movements", columns: ["quantity"] }],
+      }),
+    (error: unknown) =>
+      error instanceof Error && "status" in error && error.status === 413,
+  );
 });

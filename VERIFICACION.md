@@ -1,4 +1,18 @@
-# Verificación realizada el 3 de noviembre de 2026
+# Verificación del proyecto
+
+## Versión oficial — 4 de diciembre de 2026
+
+- Retirados los módulos, rutas, estados y pruebas de la demostración. La tienda y el panel usan únicamente PostgreSQL y autenticación real.
+- La tienda pública no contiene enlaces al administrador. Escribir `/admin` lleva al inicio de sesión protegido; `/admin/demo` ya no existe.
+- Excel real `.xlsx`: selección de siete conjuntos de datos y sus columnas, filtros por fechas inclusivas en Argentina, producto, estado y stock. Se verificaron números, fechas, protección contra fórmulas como texto, omisión de columnas no elegidas, límites de filas y exclusión financiera de pendientes/cancelados.
+- Instagram `santos.concept` y WhatsApp `+54 9 11 5806-6539` agregados al pie y editables desde Configuración. Nueva migración para los campos de redes.
+- Flecha de portada convertida en enlace a `#coleccion`, verificada con navegación y desplazamiento real.
+- 8 pruebas unitarias y 8 pruebas de integración PostgreSQL aprobadas. Dos pruebas de navegador aprobadas, incluido el circuito completo de venta y la descarga de un Excel leído por un parser independiente, acceso anónimo denegado y rechazo de origen ajeno.
+- Base de pruebas aislada localmente en puerto 54339; no se ejecutaron pruebas ni se cargaron fixtures en Supabase.
+- Se corrigió la vulnerabilidad crítica transitiva de `cross-spawn` con una actualización compatible y se fijó `effect` en la versión parcheada 3.22.6 para Prisma Config, conservando Prisma 7.10.1. `npm audit`: 0 vulnerabilidades conocidas.
+- La publicación oficial requiere las conexiones PostgreSQL y variables de Better Auth configuradas en Vercel. Ninguna prueba local acredita esa configuración remota.
+
+Las secciones siguientes son verificaciones históricas; los módulos de demostración descritos allí fueron retirados.
 
 ## Modo demo — 23 de noviembre de 2026
 

@@ -91,4 +91,33 @@ export const settingsSchema = z.object({
     z.string().regex(/^\/api\/media\/[a-f0-9-]+\.webp$/),
   ]),
   ordersEnabled: z.boolean(),
+  instagramUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .default("https://www.instagram.com/santos.concept/")
+    .refine((value) => {
+      if (!value) return true;
+      try {
+        const u = new URL(value);
+        return (
+          u.protocol === "https:" &&
+          ["instagram.com", "www.instagram.com"].includes(u.hostname) &&
+          !u.username &&
+          !u.password
+        );
+      } catch {
+        return false;
+      }
+    }, "Usá una URL HTTPS de Instagram."),
+  whatsappNumber: z
+    .string()
+    .trim()
+    .max(40)
+    .default("5491158066539")
+    .transform((value) => value.replace(/[\s()+-]/g, ""))
+    .refine(
+      (value) => value === "" || /^[1-9]\d{7,14}$/.test(value),
+      "Ingresá el número con código de país (por ejemplo, 5491158066539).",
+    ),
 });

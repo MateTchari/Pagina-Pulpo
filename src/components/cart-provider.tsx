@@ -20,19 +20,12 @@ const Context = createContext<{
   quantity: () => {},
   clear: () => {},
 });
-export function CartProvider({
-  children,
-  demoMode = false,
-}: {
-  children: ReactNode;
-  demoMode?: boolean;
-}) {
-  const storageKey = demoMode ? "santos-demo-cart-v1" : "tienda-cart-v1";
+export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]),
     [ready, setReady] = useState(false);
   useEffect(() => {
     try {
-      const parsed = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      const parsed = JSON.parse(localStorage.getItem("tienda-cart-v1") || "[]");
       if (Array.isArray(parsed))
         setLines(
           parsed
@@ -49,14 +42,14 @@ export function CartProvider({
         );
     } catch {}
     setReady(true);
-  }, [storageKey]);
+  }, []);
   useEffect(() => {
     if (ready) {
       try {
-        localStorage.setItem(storageKey, JSON.stringify(lines));
+        localStorage.setItem("tienda-cart-v1", JSON.stringify(lines));
       } catch {}
     }
-  }, [lines, ready, storageKey]);
+  }, [lines, ready]);
   return (
     <Context.Provider
       value={{

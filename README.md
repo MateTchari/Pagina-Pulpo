@@ -1,29 +1,26 @@
-# Tienda online + gestión integral
-
-## Versión de demostración para el cliente
-
-El modo predeterminado ahora es **demo**, sin PostgreSQL ni claves. Subí los cambios a GitHub y Vercel usará `npm run build:vercel`: genera el cliente Prisma necesario para compilar, pero **no conecta una base, no aplica migraciones ni exige secretos**. Si habías configurado `APP_MODE=live` en Vercel, cambialo a `demo` y volvé a desplegar.
-
-El cliente puede navegar inicio, catálogo de muestra, filtros, variantes, carrito persistente y finalización de prueba. Un aviso identifica los precios, productos y stock como ejemplos. El checkout no envía los datos personales ingresados: crea un pedido simulado con un comprador genérico en el almacenamiento de ese navegador. Las escrituras, subidas y autenticación reales siguen bloqueadas en el backend. El carrito y los datos de demostración están separados del sistema conectado.
-
-### Panel administrativo de prueba
-
-Acceso: **`/admin/demo`**, sin contraseña. `/admin` redirige allí en modo demo; `/admin/login` muestra un botón para entrar. En modo real (`APP_MODE=live`), la ruta de demostración no está disponible y las rutas privadas conservan su autenticación.
-
-- Resumen con gráficos, ventas, costos y alertas de ejemplo.
-- Alta y edición de productos, fotos locales de hasta 1 MB, variantes, precios, costos y publicación.
-- Ingresos y bajas de inventario con motivo e historial; stock nunca negativo.
-- Pedidos simulados creados desde la tienda. Confirmar descuenta inventario; cancelar lo reintegra una sola vez. Las estadísticas usan precios y costos históricos.
-- Costos, margen, recargo e historial de cambios; configuración de nombre, descripción y acento.
-- Los cambios se reflejan en la tienda del mismo navegador y persisten al recargar. Otras personas tienen su propia copia de prueba. El botón **Restablecer demo** recupera los ejemplos iniciales y limpia el carrito de prueba.
-
-Almacenamiento: clave `santos-demo-business-v1` de localStorage. Si el navegador bloquea o agota el almacenamiento, el panel muestra un aviso y los cambios solo permanecen en la pestaña. La demo no es una base compartida ni realiza cobros; no ingresar información real de clientes.
-
-Para ejecutar esta versión localmente: `npm run dev`. No hace falta iniciar PostgreSQL.
-
-Para activar el sistema real más adelante: definí **`APP_MODE=live`** junto con las variables de PostgreSQL y Better Auth, aplicá las migraciones y redeplegá. Las instrucciones de base y administrador que siguen corresponden a ese modo conectado. En desarrollo, agregá `APP_MODE=live` a tu `.env` antes de usar los módulos reales.
+# SANTOS · Tienda y gestión integral
 
 Next.js App Router, TypeScript, Tailwind, componentes reutilizables con Radix (patrón shadcn/ui), PostgreSQL, Prisma, Better Auth, Zod y Recharts. Sin servicios pagos ni código Android de la referencia.
+
+La aplicación funciona únicamente con la base de datos real. Se retiraron el catálogo y el panel de demostración; no se usa localStorage para ventas, productos ni inventario.
+
+## Acceso al administrador
+
+Escribí **`/admin`** al final del dominio para iniciar sesión. La tienda pública no tiene botones ni enlaces al panel. Las rutas privadas y exportaciones requieren autenticación y autorización del servidor; ocultar el enlace no reemplaza esos permisos. No hay registro público de administradores.
+
+## Exportación a Excel
+
+En el panel elegí **Exportar a Excel**. Podés seleccionar productos y variantes, inventario actual, pedidos, detalle de pedidos, movimientos de stock, historial de precios/costos y estadísticas diarias. Cada sección será una hoja y permite elegir sus columnas.
+
+Filtros: desde/hasta inclusive, producto, estado de pedido y disponibilidad de inventario. Para pedidos podés elegir fecha de creación o de confirmación. Las fechas se interpretan en Argentina (UTC−3). Productos usa fecha de alta; movimientos e historial usan fecha de la operación. Inventario es una fotografía actual: el filtro de fechas no reconstruye existencias históricas.
+
+Estadísticas incluye solamente ventas confirmadas, en preparación o completadas, por fecha de confirmación. Pedidos y detalle pueden incluir otros estados según tu elección; sus importes no acreditan cobros. Al filtrar por producto, Pedidos selecciona pedidos que lo contienen pero conserva sus totales completos; Detalle limita las líneas al producto. La hoja Criterios deja constancia de estos alcances.
+
+Se exportan números y fechas reales de Excel, no CSV renombrado. Los campos de texto se escriben como texto, sin convertirlos en fórmulas. Máximo 5.000 registros de origen por sección y 4 MB por archivo; si se supera, se solicita acotar filtros, sin truncar silenciosamente. La descarga se genera en memoria y no se almacena en disco ni en una URL pública.
+
+## Redes y portada
+
+El pie contiene Instagram **santos.concept** y WhatsApp **+54 9 11 5806-6539**. Son editables desde Configuración; un campo vacío oculta ese enlace. La flecha de portada es un enlace accesible hacia `#coleccion` y respeta la preferencia de movimiento reducido del navegador.
 
 ## Inicio rápido
 
@@ -100,7 +97,6 @@ npm audit
 
 Integración requiere PostgreSQL activo y `TEST_DATABASE_URL` en una base exclusiva llamada `tienda_test`. Aplica migraciones y **elimina sus registros** antes y después; nunca usar datos reales. Prueba alta/edición, variantes, precios históricos, movimientos, pedidos, idempotencia, concurrencia, cancelaciones, rollback, estadísticas, autenticación, logout, registro bloqueado, rate limit y persistencia entre conexiones. Ejecutar antes de `test:browser`, que reutiliza esa base y verifica los formularios reales, carga de foto, carrito persistente, vista móvil, venta, cancelación, acceso no autorizado y protección de origen. No ejecutar ambas suites simultáneamente. El navegador usa un servidor de pruebas en puerto 3001 y captura pantallas en `test-results/`.
 
-Seed opcional: `npm run seed:demo -- --demo`. Crea un producto identificado como demostración con diez unidades; no crea ventas ni administradores y no habilita pedidos. Instalación normal vacía.
 
 ## Despliegue propio
 

@@ -1,74 +1,55 @@
 @import "tailwindcss";
 
-.demo-banner {
+.social-links {
   display: flex;
   flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 23px;
+}
+.social-links a {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px 18px;
-  padding: 11px 20px;
-  background: #f5e8cd;
-  color: #6b4e22;
-  text-align: center;
-  font-size: 11px;
-  line-height: 1.5;
-  border-bottom: 1px solid #e6d5b4;
-}
-.demo-banner strong {
-  text-transform: uppercase;
-  font-size: 9px;
-  letter-spacing: 1px;
-}
-.demo-complete {
-  max-width: 700px;
-  margin: 35px auto;
-}
-.demo-complete .button {
-  margin: 6px 8px 0 0;
-}
-.demo-admin-banner {
-  justify-content: flex-start;
-  text-align: left;
-  padding: 13px 40px;
-}
-.sidebar nav a[aria-current="page"] {
-  background: #e9eee0;
-  color: #35462a;
-  font-weight: 600;
-}
-.sidebar-bottom .logout {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.demo-search {
-  max-width: 420px;
-  margin-bottom: 24px;
-}
-.demo-photo-editor {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  align-items: start;
-  gap: 25px;
-}
-.demo-photo-editor > img {
-  width: 160px;
-  height: 190px;
+  gap: 9px;
+  padding: 10px 14px;
+  border: 1px solid #55594b;
   border-radius: 5px;
+  color: #faf9f1;
 }
-@media (max-width: 760px) {
-  .demo-admin-banner {
-    padding: 13px 18px;
-  }
-  .demo-photo-editor {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
+.social-links a:hover {
+  background: #3a3e32;
 }
-.demo-complete h2 {
-  font-size: 32px;
-  margin: 20px 0;
+.social-links a span {
+  font-size: 11px;
 }
+#coleccion {
+  scroll-margin-top: 25px;
+}
+.hero-caption:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.export-sections {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+.export-dataset {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 20px;
+}
+.export-dataset > .check strong {
+  font-size: 14px;
+}
+.export-column-actions {
+  margin: 20px 0 15px;
+}
+.export-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 13px 20px;
+}
+
 @theme {
   --font-sans: Arial, Helvetica, sans-serif;
 }

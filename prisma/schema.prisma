@@ -182,6 +182,8 @@ model Settings {
   currency String @default("ARS")
   accent String @default("#c45135")
   logoUrl String?
+  instagramUrl String @default("https://www.instagram.com/santos.concept/")
+  whatsappNumber String @default("5491158066539")
   ordersEnabled Boolean @default(false)
   updatedAt DateTime @updatedAt
 }

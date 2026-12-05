@@ -1,6 +1,4 @@
 import { db } from "./db";
-import { isDemoMode } from "./mode";
-import { demoProducts } from "./demo-products";
 
 export async function storeProducts(
   q: Record<string, string | undefined> = {},
@@ -14,23 +12,6 @@ export async function storeProducts(
     q.max && Number.isFinite(Number(q.max))
       ? Math.max(0, Number(q.max))
       : undefined;
-  if (isDemoMode())
-    return demoProducts.filter(
-      (p) =>
-        (!featured || p.featured) &&
-        (!q.q ||
-          `${p.name} ${p.description}`
-            .toLocaleLowerCase("es")
-            .includes(q.q.slice(0, 150).toLocaleLowerCase("es"))) &&
-        p.variants.some(
-          (v) =>
-            (!q.color || v.color === q.color) &&
-            (!q.size || v.size === q.size) &&
-            (!q.stock || v.stock > 0) &&
-            (min === undefined || v.price >= min) &&
-            (max === undefined || v.price <= max),
-        ),
-    );
   const products = await db.product.findMany({
     where: {
       active: true,
@@ -77,7 +58,6 @@ export async function storeProducts(
   }));
 }
 export async function storeOptions() {
-  if (isDemoMode()) return demoProducts.flatMap((p) => p.variants);
   return db.variant.findMany({
     where: { active: true, product: { active: true } },
     select: { color: true, size: true },
@@ -85,7 +65,6 @@ export async function storeOptions() {
   });
 }
 export async function storeProduct(slug: string) {
-  if (isDemoMode()) return demoProducts.find((p) => p.slug === slug) ?? null;
   const p = await db.product.findUnique({
     where: { slug, active: true },
     include: {

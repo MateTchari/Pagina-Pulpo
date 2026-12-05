@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 import { getAuth } from "./auth";
 import { db } from "./db";
 import { redirect } from "next/navigation";
-import { isDemoMode } from "./mode";
 export class AppError extends Error {
   constructor(
     message: string,
@@ -12,8 +11,6 @@ export class AppError extends Error {
   }
 }
 export async function requireAdmin() {
-  if (isDemoMode())
-    throw new AppError("La administración requiere el modo conectado.", 503);
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) throw new AppError("Iniciá sesión para continuar.", 401);
   const user = await db.user.findUnique({ where: { id: session.user.id } });
@@ -21,7 +18,6 @@ export async function requireAdmin() {
   return user;
 }
 export async function requireAdminPage() {
-  if (isDemoMode()) redirect("/admin/demo");
   try {
     return await requireAdmin();
   } catch (error) {

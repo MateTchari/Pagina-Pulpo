@@ -518,6 +518,8 @@ export function SettingsForm({
     accent: string;
     logoUrl: string | null;
     ordersEnabled: boolean;
+    instagramUrl: string;
+    whatsappNumber: string;
   };
 }) {
   const [data, setData] = useState({
@@ -617,6 +619,28 @@ export function SettingsForm({
           </button>
         </div>
       )}
+      <label>
+        Instagram
+        <input
+          type="url"
+          value={data.instagramUrl}
+          placeholder="https://www.instagram.com/santos.concept/"
+          onChange={(e) =>
+            setData((d) => ({ ...d, instagramUrl: e.target.value }))
+          }
+        />
+      </label>
+      <label>
+        WhatsApp con código de país
+        <input
+          type="tel"
+          value={data.whatsappNumber}
+          placeholder="5491158066539"
+          onChange={(e) =>
+            setData((d) => ({ ...d, whatsappNumber: e.target.value }))
+          }
+        />
+      </label>
       <label className="check">
         <input
           type="checkbox"

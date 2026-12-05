@@ -21,7 +21,8 @@ BEGIN
     FROM (VALUES
       ('20261103000000_initial', 'cc087fd3099f4cc755506c785203ae646795d736012b97c82d091150b20584f2'),
       ('20261103010000_santos_brand', '3a3a8b7498871f38605c9773e2ef53fe3996d23a537e1c1bddd485462148d51f'),
-      ('20261123000000_private_database_access', 'bb5ce9cb93555eef753f4fb9bb91182e54ddbae274d5ee287ef8f208a3f0a10f')
+      ('20261123000000_private_database_access', 'bb5ce9cb93555eef753f4fb9bb91182e54ddbae274d5ee287ef8f208a3f0a10f'),
+      ('20261204000000_business_social_links', 'f160bf0d8c00e7c8e507045be53dca7763d636a2bd6b1a9b2da568caf54154fa')
     ) AS expected(name, checksum)
     JOIN public."_prisma_migrations" m ON m.migration_name = expected.name
       AND m.checksum = expected.checksum AND m.finished_at IS NOT NULL AND m.rolled_back_at IS NULL;
@@ -353,7 +354,7 @@ ALTER TABLE "StockMovement" ADD CONSTRAINT "StockMovement_nonzero" CHECK ("quant
 ALTER TABLE "PriceHistory" ADD CONSTRAINT "PriceHistory_nonnegative" CHECK ("price" >= 0 AND "cost" >= 0);
 
 INSERT INTO public."_prisma_migrations" (id, checksum, finished_at, migration_name, applied_steps_count)
-VALUES ('73b39441-aa7a-4f1e-a304-fc4c0421614a', 'cc087fd3099f4cc755506c785203ae646795d736012b97c82d091150b20584f2', now(), '20261103000000_initial', 1);
+VALUES ('16778a1f-784f-4377-a5f7-9d06db09ba19', 'cc087fd3099f4cc755506c785203ae646795d736012b97c82d091150b20584f2', now(), '20261103000000_initial', 1);
 END IF;
 
 -- Migración 20261103010000_santos_brand
@@ -361,7 +362,7 @@ IF NOT EXISTS (SELECT 1 FROM public."_prisma_migrations" WHERE migration_name = 
 ALTER TABLE "Settings" ALTER COLUMN "name" SET DEFAULT 'SANTOS';
 
 INSERT INTO public."_prisma_migrations" (id, checksum, finished_at, migration_name, applied_steps_count)
-VALUES ('b2e3cf61-dc51-4831-b56e-a9b99e187bec', '3a3a8b7498871f38605c9773e2ef53fe3996d23a537e1c1bddd485462148d51f', now(), '20261103010000_santos_brand', 1);
+VALUES ('e46b8073-8403-408e-bcfc-e124828cc2f2', '3a3a8b7498871f38605c9773e2ef53fe3996d23a537e1c1bddd485462148d51f', now(), '20261103010000_santos_brand', 1);
 END IF;
 
 -- Migración 20261123000000_private_database_access
@@ -394,7 +395,17 @@ END;
 $privacy$;
 
 INSERT INTO public."_prisma_migrations" (id, checksum, finished_at, migration_name, applied_steps_count)
-VALUES ('30b835ce-657d-4113-bcb4-829fce4cfefc', 'bb5ce9cb93555eef753f4fb9bb91182e54ddbae274d5ee287ef8f208a3f0a10f', now(), '20261123000000_private_database_access', 1);
+VALUES ('0158007f-716f-4308-8a4f-96fb1a1cb40b', 'bb5ce9cb93555eef753f4fb9bb91182e54ddbae274d5ee287ef8f208a3f0a10f', now(), '20261123000000_private_database_access', 1);
+END IF;
+
+-- Migración 20261204000000_business_social_links
+IF NOT EXISTS (SELECT 1 FROM public."_prisma_migrations" WHERE migration_name = '20261204000000_business_social_links') THEN
+ALTER TABLE "Settings"
+ADD COLUMN "instagramUrl" TEXT NOT NULL DEFAULT 'https://www.instagram.com/santos.concept/',
+ADD COLUMN "whatsappNumber" TEXT NOT NULL DEFAULT '5491158066539';
+
+INSERT INTO public."_prisma_migrations" (id, checksum, finished_at, migration_name, applied_steps_count)
+VALUES ('cfdf83b8-338e-43eb-9012-1084347afc49', 'f160bf0d8c00e7c8e507045be53dca7763d636a2bd6b1a9b2da568caf54154fa', now(), '20261204000000_business_social_links', 1);
 END IF;
 END;
 $santos_install$;

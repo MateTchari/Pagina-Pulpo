@@ -1,12 +1,4 @@
 import "dotenv/config";
-import { isDemoMode } from "../config/app-mode.mjs";
-
-if (isDemoMode()) {
-  console.log(
-    "Modo demo: no requiere variables de base de datos ni autenticación.",
-  );
-  process.exit(0);
-}
 
 const errors = [];
 for (const key of [

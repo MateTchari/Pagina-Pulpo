@@ -8,13 +8,13 @@ import {
   ChartNoAxesCombined,
   Settings,
   Calculator,
+  Download,
   ArrowUpRight,
 } from "lucide-react";
 import { requireAdmin, AppError } from "@/lib/security";
 import { Logout } from "@/components/login-form";
 import { Brand } from "@/components/brand";
 import { settings } from "@/lib/services";
-import { isDemoMode } from "@/lib/mode";
 export const dynamic = "force-dynamic";
 const nav = [
   { href: "/admin", name: "Resumen", icon: LayoutDashboard },
@@ -27,6 +27,7 @@ const nav = [
     icon: ChartNoAxesCombined,
   },
   { href: "/admin/costos", name: "Costos y márgenes", icon: Calculator },
+  { href: "/admin/exportaciones", name: "Exportar a Excel", icon: Download },
   { href: "/admin/configuracion", name: "Configuración", icon: Settings },
 ];
 export default async function AdminLayout({
@@ -34,7 +35,6 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  if (isDemoMode()) redirect("/admin/demo");
   let name = "";
   try {
     name = (await requireAdmin()).name;
