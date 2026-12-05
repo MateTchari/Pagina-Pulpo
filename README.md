@@ -112,6 +112,8 @@ También configurá:
 - `BETTER_AUTH_URL`: URL HTTPS de tu tienda, por ejemplo `https://TU-PROYECTO.vercel.app`.
 - `NEXT_PUBLIC_APP_URL`: la misma URL HTTPS.
 
+En Supabase con Vercel, usá **Transaction pooler (6543)** en `DATABASE_URL` y **Session pooler (5432)** en `DIRECT_URL`. El modo sesión para todo el tráfico puede agotar el cupo de conexiones (`EMAXCONNSESSION`). La aplicación reutiliza Prisma y limita su pool a dos conexiones por instancia, con liberación de conexiones inactivas tras diez segundos; distintas instancias de Vercel siguen teniendo pools independientes.
+
 El archivo `vercel.json` usa `npm run build:vercel`: valida la configuración, genera Prisma Client, aplica migraciones pendientes y compila Next.js. Si tenés un Build Command sobrescrito en el panel de Vercel, cambialo a ese comando. Subí los cambios y ejecutá **Redeploy** después de agregar las variables; un despliegue anterior no recibe las nuevas variables. El chequeo no imprime credenciales ni reemplaza la verificación real de conexión que hace Prisma.
 
 Usá otra base para Preview; este comando aplica migraciones a la base del entorno seleccionado. No compartas la base de producción con despliegues de prueba. Las migraciones crean tablas, pero no copian productos, configuración ni administradores de tu PC. Para crear el administrador remoto, ejecutá `npm run admin:create` desde una terminal local que tenga `DATABASE_URL` apuntando explícitamente a la base online; no publiques esas credenciales ni ejecutes seeds de prueba sobre ella.

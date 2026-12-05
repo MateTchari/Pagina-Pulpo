@@ -17,9 +17,18 @@ export async function serial<T>(
         timeout: 15000,
       });
     } catch (error) {
+      // Prisma 7 can expose a serialization failure at COMMIT as an adapter
+      // error rather than P2034. Both mean the whole transaction was aborted.
+      const adapterConflict =
+        error instanceof Error &&
+        error.name === "DriverAdapterError" &&
+        typeof error.cause === "object" &&
+        error.cause !== null &&
+        "kind" in error.cause &&
+        error.cause.kind === "TransactionWriteConflict";
       if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2034" &&
+        ((error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2034") || adapterConflict) &&
         i < 4
       )
         continue;

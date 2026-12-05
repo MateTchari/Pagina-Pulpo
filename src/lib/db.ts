@@ -2,9 +2,16 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 export function createDb() {
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+    adapter: new PrismaPg({
+      connectionString: process.env.DATABASE_URL!,
+      // Each Vercel instance owns a pool; keep it small and release idle clients.
+      max: 2,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 20_000,
+    }),
   });
 }
 const globalDb = globalThis as unknown as { prisma?: PrismaClient };
 export const db = globalDb.prisma ?? createDb();
-if (process.env.NODE_ENV !== "production") globalDb.prisma = db;
+// Reuse the client across server module bundles in production as well as dev.
+globalDb.prisma = db;
