@@ -18,6 +18,7 @@ process.env.DIRECT_URL = process.env.TEST_DATABASE_URL;
 const { db } = await import("../src/lib/db");
 const {
   saveProduct,
+  deleteProduct,
   adjustStock,
   createOrder,
   changeOrderStatus,
@@ -107,6 +108,27 @@ after(async () => {
   await clean();
   await db.$disconnect();
 });
+test("eliminar productos borra variantes e imágenes y conserva productos con historial", async () => {
+  const product = await saveProduct({ ...base, slug: "eliminar", variants: [{ ...base.variants[0], sku: "DELETE-TEST" }],
+    images: [{ url: `/api/media/${crypto.randomUUID()}.webp`, alt: "Prueba" }] }, adminId);
+  const variant = await db.variant.findFirstOrThrow({ where: { productId: product.id } });
+  assert.ok(await db.priceHistory.count({ where: { variantId: variant.id } }));
+  await deleteProduct(product.id);
+  assert.equal(await db.product.findUnique({ where: { id: product.id } }), null);
+  assert.equal(await db.variant.count({ where: { productId: product.id } }), 0);
+  assert.equal(await db.productImage.count({ where: { productId: product.id } }), 0);
+  assert.equal(await db.priceHistory.count({ where: { variantId: variant.id } }), 0);
+  await assert.rejects(() => deleteProduct(product.id), { status: 404 });
+
+  const used = await saveProduct({ ...base, slug: "con-historial", variants: [{ ...base.variants[0], sku: "DELETE-HISTORY" }] }, adminId);
+  const usedVariant = await db.variant.findFirstOrThrow({ where: { productId: used.id } });
+  await adjustStock({ variantId: usedVariant.id, quantity: 1, reason: "Ingreso" }, adminId);
+  await adjustStock({ variantId: usedVariant.id, quantity: -1, reason: "Baja" }, adminId);
+  await assert.rejects(() => deleteProduct(used.id), { status: 409 });
+  assert.equal(await db.stockMovement.count({ where: { variantId: usedVariant.id } }), 2);
+  assert.ok(await db.product.findUnique({ where: { id: used.id } }));
+});
+
 test("circuito 10 → pedido de 2 → confirmar → 8; historial inmutable y cancelación única", async () => {
   const p = await saveProduct(base, adminId);
   let v = await db.variant.findFirstOrThrow({ where: { productId: p.id } });

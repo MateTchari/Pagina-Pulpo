@@ -488,6 +488,30 @@ export function OrderActions({
     </div>
   );
 }
+export function DeleteProductButton({ id, name }: { id: string; name: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return <>
+    <button className="text-link" disabled={busy} onClick={async () => {
+      if (!confirm(`¿Eliminar definitivamente “${name}”? Esta acción no se puede deshacer.`)) return;
+      setBusy(true);
+      setError("");
+      try {
+        const response = await fetch(`/api/admin/products/${encodeURIComponent(id)}`, { method: "DELETE" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "No se pudo eliminar el producto.");
+        router.refresh();
+      } catch (error) {
+        setError(message(error));
+      } finally {
+        setBusy(false);
+      }
+    }}>{busy ? "Eliminando…" : "Eliminar"}</button>
+    {error && <span className="error" role="alert">{error}</span>}
+  </>;
+}
+
 export function ArchiveButton({ id }: { id: string }) {
   const router = useRouter(),
     [error, setError] = useState("");

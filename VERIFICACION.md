@@ -1,5 +1,11 @@
 # Verificación del proyecto
 
+## Eliminación de productos — 5 de diciembre de 2026
+
+- Botón Eliminar con confirmación en Productos, disponible también para borradores. La ruta DELETE exige autenticación administrativa y mismo origen.
+- Eliminación atómica del producto, variantes, asociaciones de imágenes e historial de precios cuando no tiene pedidos, movimientos ni stock. Conserva los archivos compartibles de imagen. Ante historial operativo devuelve 409 y mantiene los registros intactos.
+- Nueve pruebas de integración aprobadas, incluida eliminación completa y rechazo de un producto cuyo stock volvió a cero pero conserva movimientos. TypeScript aprobado. Dos pruebas de navegador aprobadas: acceso denegado sin sesión/origen ajeno, cancelar y confirmar la eliminación, desaparición de la fila y protección del historial.
+
 ## Fotografías persistentes — 5 de diciembre de 2026
 
 - Corregida la escritura en disco efímero de Vercel: las fotos nuevas se guardan como WebP en PostgreSQL (`MediaAsset`). La migración habilita RLS, revoca acceso público y limita cada archivo almacenado a 2 MB.

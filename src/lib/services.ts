@@ -37,6 +37,25 @@ export async function serial<T>(
   }
   throw new AppError("Conflicto de concurrencia. Reintentá.", 409);
 }
+export async function deleteProduct(id: string) {
+  return serial(async (tx) => {
+    const product = await tx.product.findUnique({
+      where: { id },
+      include: { variants: { select: {
+        stock: true,
+        _count: { select: { items: true, movements: true } },
+      } } },
+    });
+    if (!product) throw new AppError("El producto ya no existe.", 404);
+    if (product.variants.some(v => v.stock !== 0 || v._count.items > 0 || v._count.movements > 0))
+      throw new AppError("Este producto tiene pedidos o movimientos de stock. Despublicalo para conservar su historial.", 409);
+    await tx.priceHistory.deleteMany({ where: { variant: { productId: id } } });
+    await tx.variant.deleteMany({ where: { productId: id } });
+    await tx.product.delete({ where: { id } });
+    return { ok: true };
+  });
+}
+
 export async function saveProduct(raw: unknown, actorId: string, id?: string) {
   const data = productSchema.parse(raw);
   return serial(async (tx) => {

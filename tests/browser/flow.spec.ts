@@ -78,6 +78,8 @@ test("acceso privado y protecciones de escritura", async ({
     multipart: { file: { name: "test.jpg", mimeType: "image/jpeg", buffer: Buffer.from("invalid") } },
   });
   expect(uploadDenied.status()).toBe(401);
+  expect((await request.delete("/api/admin/products/nonexistent", { headers: { Origin: "http://localhost:3001" } })).status()).toBe(401);
+  expect((await request.delete("/api/admin/products/nonexistent", { headers: { Origin: "https://intruso.example" } })).status()).toBe(403);
   await page.goto("/");
   await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
   await expect(
@@ -167,6 +169,38 @@ test("fotos JPG, PNG y WebP persisten en PostgreSQL y los JPG grandes se optimiz
   expect(sentSize).toBeLessThan(4 * 1024 * 1024);
   await expect(page.getByLabel("Texto alternativo")).toBeVisible();
 });
+test("eliminar exige confirmación, quita el producto y protege el historial", async ({ page }) => {
+  const product = await db.product.create({ data: {
+    name: "Producto para borrar", slug: "producto-para-borrar", description: "Prueba de eliminación",
+    variants: { create: { color: "Negro", size: "M", sku: "DELETE-UI", price: 100, cost: 50 } },
+  } });
+  const used = await db.product.create({ data: {
+    name: "Producto con historial", slug: "producto-con-historial", description: "Prueba de historial", active: true,
+    variants: { create: { color: "Negro", size: "M", sku: "DELETE-UI-HISTORY", price: 100, cost: 50, stock: 1,
+      movements: { create: { quantity: 1, reason: "Ingreso de prueba" } } } },
+  } });
+  await page.goto("/admin/login");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Ingresar al panel" }).click();
+  await expect(page).toHaveURL("/admin", { timeout: 20000 });
+  await page.getByRole("link", { name: "Productos", exact: true }).click();
+  const row = page.getByRole("row").filter({ has: page.getByText(product.name, { exact: true }) });
+  page.once("dialog", dialog => dialog.dismiss());
+  await row.getByRole("button", { name: "Eliminar", exact: true }).click();
+  await expect(row).toBeVisible();
+  expect(await db.product.findUnique({ where: { id: product.id } })).not.toBeNull();
+  page.once("dialog", dialog => dialog.accept());
+  await row.getByRole("button", { name: "Eliminar", exact: true }).click();
+  await expect(row).toHaveCount(0);
+  expect(await db.product.findUnique({ where: { id: product.id } })).toBeNull();
+  const usedRow = page.getByRole("row").filter({ has: page.getByText(used.name, { exact: true }) });
+  page.once("dialog", dialog => dialog.accept());
+  await usedRow.getByRole("button", { name: "Eliminar", exact: true }).click();
+  await expect(usedRow.getByRole("alert")).toContainText("tiene pedidos o movimientos de stock");
+  expect((await db.product.findUniqueOrThrow({ where: { id: used.id } })).active).toBe(true);
+});
+
 test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2, venta y cancelación", async ({
   page,
 }) => {

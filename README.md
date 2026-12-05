@@ -6,6 +6,8 @@ La aplicación funciona únicamente con la base de datos real. Se retiraron el c
 
 ## Acceso al administrador
 
+En **Productos → Eliminar** se pueden borrar definitivamente productos sin pedidos, movimientos ni stock. Se eliminan sus variantes, fotos asociadas e historial de precios. Si hay historial operativo, se rechaza el borrado y se puede usar **Despublicar** para retirarlos de la tienda sin alterar ventas ni inventario. Los archivos de imagen se conservan porque también pueden estar usados como logo o en otros productos.
+
 Escribí **`/admin`** al final del dominio para iniciar sesión. La tienda pública no tiene botones ni enlaces al panel. Las rutas privadas y exportaciones requieren autenticación y autorización del servidor; ocultar el enlace no reemplaza esos permisos. No hay registro público de administradores.
 
 ## Exportación a Excel

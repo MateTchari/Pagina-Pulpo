@@ -6,7 +6,7 @@ import { settings } from "@/lib/services";
 import { money } from "@/lib/money";
 import { AdminTitle } from "@/components/admin-shared";
 import { Badge, Empty } from "@/components/ui";
-import { ArchiveButton } from "@/components/admin-forms";
+import { ArchiveButton, DeleteProductButton } from "@/components/admin-forms";
 export default async function Products({
   searchParams,
 }: {
@@ -89,6 +89,7 @@ export default async function Products({
                       <div className="inline">
                         <Link href={`/admin/productos/${p.id}`}>Editar ↗</Link>
                         {p.active && <ArchiveButton id={p.id} />}
+                        <DeleteProductButton id={p.id} name={p.name} />
                       </div>
                     </td>
                   </tr>
@@ -103,7 +104,7 @@ export default async function Products({
         )}
         <p className="fine-print">
           Hasta 200 productos; usá el buscador para acotar. Los productos se
-          despublican para conservar la trazabilidad de ventas.
+          pueden eliminar si no tienen pedidos ni movimientos de stock. Los que tienen historial se despublican para conservar la trazabilidad de ventas.
         </p>
       </section>
     </>
