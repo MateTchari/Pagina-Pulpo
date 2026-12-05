@@ -9,6 +9,8 @@ const migrations = readdirSync(root, { withFileTypes: true }).filter(e => e.isDi
 }).sort((a, b) => a.name.localeCompare(b.name));
 const quote = value => "'" + value.replaceAll("'", "''") + "'";
 const names = ['User', 'Session', 'Account', 'Verification', 'RateLimit', 'Product', 'ProductImage', 'Variant', 'PriceHistory', 'Order', 'OrderItem', 'OrderHistory', 'StockMovement', 'Settings'];
+// Keep the baseline table check compatible with installations predating media.
+const allNames = [...names, 'MediaAsset'];
 const expected = migrations.map(m => `(${quote(m.name)}, ${quote(m.checksum)})`).join(',\n      ');
 const ledger = `CREATE TABLE public."_prisma_migrations" (
   "id" VARCHAR(36) NOT NULL PRIMARY KEY,
@@ -76,13 +78,13 @@ ON CONFLICT (id) DO NOTHING;
 
 COMMIT;
 
--- Resultado esperado: 14 tablas de aplicación + 1 tabla de migraciones, todas con RLS.
+-- Resultado esperado: ${allNames.length} tablas de aplicación + 1 tabla de migraciones, todas con RLS.
 SELECT tablename AS tabla, rowsecurity AS rls_activado
 FROM pg_tables
 WHERE schemaname = 'public'
-  AND tablename IN (${[...names, '_prisma_migrations'].map(quote).join(', ')})
+  AND tablename IN (${[...allNames, '_prisma_migrations'].map(quote).join(', ')})
 ORDER BY tablename;
 `;
 mkdirSync('supabase', { recursive: true });
 writeFileSync('supabase/setup.sql', bootstrap, 'utf8');
-console.log(`supabase/setup.sql generado: ${migrations.length} migraciones, ${names.length} tablas de aplicación y registro Prisma.`);
+console.log(`supabase/setup.sql generado: ${migrations.length} migraciones, ${allNames.length} tablas de aplicación y registro Prisma.`);

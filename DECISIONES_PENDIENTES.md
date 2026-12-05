@@ -7,4 +7,4 @@
 - Stock: sin reserva previa; confirmación manual atómica descuenta stock. Cancelación reintegra stock incluso si ya estaba en preparación. Un pedido completado es terminal; devoluciones posteriores requieren ajuste auditado.
 - Personalización: nota libre de pedido; no hay recargos automáticos ni editor gráfico.
 - Impuestos, comisiones, envío y gastos operativos: fuera de los márgenes brutos; no se calcula ganancia neta ni cobros.
-- Infraestructura final, dominio, SMTP, copias de seguridad y almacenamiento de imágenes: definir antes de producción. Almacenamiento local requiere disco persistente.
+- Infraestructura final, dominio, SMTP y copias de seguridad: definir antes de producción. Las fotos nuevas se guardan optimizadas en PostgreSQL y ocupan espacio de esa base; para catálogos grandes, evaluar almacenamiento de objetos. Las fotos antiguas locales requieren conservar su disco o una migración explícita.

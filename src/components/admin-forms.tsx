@@ -6,6 +6,7 @@ import { productSchema, settingsSchema } from "@/lib/validation";
 import { labels, transitions } from "@/lib/order-state";
 import type { OrderStatus } from "@prisma/client";
 import { z } from "zod";
+import { prepareImage } from "@/lib/prepare-image";
 export async function post(path: string, body: unknown) {
   const res = await fetch(`/api/${path}`, {
     method: "POST",
@@ -54,9 +55,11 @@ const emptyVariant = (): VariantInput => ({
 });
 async function upload(file: File) {
   const form = new FormData();
-  form.set("file", file);
+  form.set("file", await prepareImage(file));
   const res = await fetch("/api/upload", { method: "POST", body: form });
-  const data = await res.json();
+  const data = await res.json().catch(() => ({ error: res.status === 413
+    ? "La fotografía es demasiado grande. Probá reducir su resolución."
+    : "No se pudo subir la fotografía. Intentá de nuevo." }));
   if (!res.ok) throw new Error(data.error);
   return data.url as string;
 }

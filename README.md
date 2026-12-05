@@ -118,13 +118,13 @@ El archivo `vercel.json` usa `npm run build:vercel`: valida la configuración, g
 
 Usá otra base para Preview; este comando aplica migraciones a la base del entorno seleccionado. No compartas la base de producción con despliegues de prueba. Las migraciones crean tablas, pero no copian productos, configuración ni administradores de tu PC. Para crear el administrador remoto, ejecutá `npm run admin:create` desde una terminal local que tenga `DATABASE_URL` apuntando explícitamente a la base online; no publiques esas credenciales ni ejecutes seeds de prueba sobre ella.
 
-**Límite pendiente para Vercel:** las nuevas fotos administrativas todavía se escriben en `uploads/` local. Para usar esa función en Vercel hay que adaptar subida y lectura a almacenamiento de objetos persistente. Las imágenes SANTOS incluidas en `public/brand/` sí se publican con el proyecto. Resolver la conexión PostgreSQL permite cargar la tienda, pero no adapta automáticamente el almacenamiento de fotos.
+**Fotografías en Vercel:** las nuevas fotos se optimizan a WebP de hasta 1600 píxeles y se guardan en PostgreSQL (`MediaAsset`), usando la conexión existente. No requieren claves adicionales y persisten entre despliegues. Se aceptan JPG, PNG y WebP de hasta 5 MB; el navegador reduce archivos de más de 4 MB antes del envío para respetar el límite habitual de Vercel. El resultado almacenado tiene un máximo de 2 MB. El acceso público solo permite leer imágenes por su identificador; la subida requiere sesión administrativa y validación de origen. Este almacenamiento consume el espacio de la base y se incluye en sus copias de seguridad; para catálogos grandes conviene migrar a almacenamiento de objetos. Las fotos antiguas en `uploads/` siguen legibles en servidores con ese disco, pero no se trasladan automáticamente a Supabase.
 
 Si falla, revisá los **Build Logs** si no compila o los **Runtime Logs** al abrir la página. Compartí el nombre y mensaje del error sin secretos. No uses `db:local`, `setup` ni `db push --force-reset` como parte del despliegue.
 
 ### Servidor Node con disco persistente
 
-Servidor Node y PostgreSQL. Configurá `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y `NEXT_PUBLIC_APP_URL` con el dominio HTTPS definitivo. Ejecutá `npm ci`, `npm run db:migrate`, `npm run build` y `npm start`. Usá volumen persistente para `uploads/`, proxy HTTPS con límite de cuerpo de 6 MB y copias de seguridad. Cookies Secure en producción; para HTTP local usá `npm run dev`. No usar export estático ni disco efímero. No se publicó ningún sitio.
+Servidor Node y PostgreSQL. Configurá `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y `NEXT_PUBLIC_APP_URL` con el dominio HTTPS definitivo. Ejecutá `npm ci`, `npm run db:migrate`, `npm run build` y `npm start`. Conservá un volumen para `uploads/` si hay fotos antiguas, proxy HTTPS con límite de cuerpo de 6 MB y copias de seguridad de PostgreSQL. Las nuevas fotos se guardan en la base. Cookies Secure en producción; para HTTP local usá `npm run dev`. No usar export estático.
 
 ## Pendiente de definición
 

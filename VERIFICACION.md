@@ -1,5 +1,13 @@
 # Verificación del proyecto
 
+## Fotografías persistentes — 5 de diciembre de 2026
+
+- Corregida la escritura en disco efímero de Vercel: las fotos nuevas se guardan como WebP en PostgreSQL (`MediaAsset`). La migración habilita RLS, revoca acceso público y limita cada archivo almacenado a 2 MB.
+- Se conserva la lectura de fotos antiguas en disco. Los errores de lectura/procesamiento y almacenamiento se distinguen; un fallo de base no se devuelve como imagen inexistente.
+- JPG, PNG y WebP de hasta 5 MB. Para archivos mayores a 4 MB, el navegador reduce el tamaño antes del envío; servidor valida formato real, limita píxeles, aplica orientación y optimiza a 1600 píxeles.
+- 9 pruebas unitarias y 8 de integración aprobadas. Tres pruebas de navegador aprobadas, incluida subida de los tres formatos, lectura anónima idéntica al binario persistido, rechazo de imagen dañada, sesión ausente/origen ajeno y JPG de 4,6 MB reducido antes del envío. El circuito completo de producto, stock, venta, Excel y cancelación también pasó.
+- Instalador SQL probado en una base local aislada: instalación nueva, repetición y actualización desde cuatro migraciones previas. Resultado: 16 tablas contando el registro Prisma, todas con RLS. Ningún fixture se cargó en Supabase.
+
 ## Versión oficial — 4 de diciembre de 2026
 
 - Retirados los módulos, rutas, estados y pruebas de la demostración. La tienda y el panel usan únicamente PostgreSQL y autenticación real.

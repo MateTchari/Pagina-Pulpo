@@ -62,6 +62,7 @@ async function clean() {
   await db.order.deleteMany();
   await db.priceHistory.deleteMany();
   await db.productImage.deleteMany();
+  await db.mediaAsset.deleteMany();
   await db.variant.deleteMany();
   await db.product.deleteMany();
   await db.settings.deleteMany();

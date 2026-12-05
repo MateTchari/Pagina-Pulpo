@@ -4,12 +4,13 @@
 
 En el proyecto de Supabase abrí **SQL Editor → New query**. Copiá **todo** el contenido de `supabase/setup.sql` y ejecutá **Run** usando el rol `postgres` del editor.
 
-Al terminar, la consulta devuelve **15 filas**: 14 tablas de la aplicación y `_prisma_migrations`. La columna `rls_activado` debe ser `true` para todas.
+Al terminar, la consulta devuelve **16 filas**: 15 tablas de la aplicación y `_prisma_migrations`. La columna `rls_activado` debe ser `true` para todas.
 
 Incluye:
 
 - Administración: `User`, `Session`, `Account`, `Verification`, `RateLimit`.
 - Catálogo: `Product`, `ProductImage`, `Variant`, `PriceHistory`.
+- Fotografías optimizadas: `MediaAsset`, persistentes en PostgreSQL y sin acceso directo para los roles públicos de Supabase.
 - Operaciones: `Order`, `OrderItem`, `OrderHistory`, `StockMovement`.
 - Negocio: `Settings`, con identidad inicial SANTOS y recepción de pedidos deshabilitada.
 - Índices, claves foráneas, restricciones monetarias y protección contra stock negativo.
@@ -55,7 +56,7 @@ Abrí `https://TU-DOMINIO/admin/login`, ingresá y revisá Configuración para e
 
 ## Qué no hace este SQL
 
-No copia los productos de tu PC, no inventa stock ni ventas, no crea contraseñas y no integra pagos. La subida de fotos desde Vercel todavía requiere adaptar la aplicación a almacenamiento persistente, como un bucket de Supabase Storage; crear las tablas no modifica el código de subida actual.
+No copia los productos ni las fotos antiguas de tu PC, no inventa stock ni ventas, no crea contraseñas y no integra pagos. El código actual guarda las nuevas fotos optimizadas en `MediaAsset`, usando la conexión PostgreSQL existente. No necesita un bucket ni claves adicionales. Las imágenes ocupan espacio de la base y se incluyen en sus copias de seguridad.
 
 ## Mantener el instalador
 

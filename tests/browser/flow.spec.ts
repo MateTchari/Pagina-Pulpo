@@ -14,6 +14,7 @@ async function clean() {
   await db.order.deleteMany();
   await db.priceHistory.deleteMany();
   await db.productImage.deleteMany();
+  await db.mediaAsset.deleteMany();
   await db.variant.deleteMany();
   await db.product.deleteMany();
   await db.settings.deleteMany();
@@ -72,6 +73,11 @@ test("acceso privado y protecciones de escritura", async ({
     data: { datasets: [{ key: "orders", columns: ["id"] }] },
   });
   expect(exportDenied.status()).toBe(401);
+  const uploadDenied = await request.post("/api/upload", {
+    headers: { Origin: "http://localhost:3001" },
+    multipart: { file: { name: "test.jpg", mimeType: "image/jpeg", buffer: Buffer.from("invalid") } },
+  });
+  expect(uploadDenied.status()).toBe(401);
   await page.goto("/");
   await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
   await expect(
@@ -95,6 +101,71 @@ test("acceso privado y protecciones de escritura", async ({
   await expect(
     page.getByRole("heading", { name: "No encontramos esta página." }),
   ).toBeVisible();
+});
+
+test("fotos JPG, PNG y WebP persisten en PostgreSQL y los JPG grandes se optimizan antes de subir", async ({ page, request }) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Ingresar al panel" }).click();
+  await expect(page).toHaveURL("/admin", { timeout: 20000 });
+
+  for (const format of ["jpeg", "png", "webp"] as const) {
+    const input = await sharp({ create: { width: 320, height: 400, channels: 3, background: "#ddccbb" } })
+      .toFormat(format).toBuffer();
+    const result = await page.request.post("/api/upload", {
+      headers: { Origin: "http://localhost:3001" },
+      multipart: { file: { name: `foto.${format}`, mimeType: `image/${format}`, buffer: input } },
+    });
+    expect(result.status()).toBe(200);
+    const { url } = await result.json();
+    const stored = await db.mediaAsset.findUniqueOrThrow({ where: { name: url.split("/").pop() } });
+    expect(stored.data.byteLength).toBeGreaterThan(0);
+    // Public read uses a different request context, with no admin session.
+    const retrieved = await request.get(url);
+    expect(retrieved.status()).toBe(200);
+    expect(retrieved.headers()["content-type"]).toBe("image/webp");
+    const output = await retrieved.body();
+    expect(output.equals(Buffer.from(stored.data))).toBe(true);
+    expect((await sharp(output).metadata()).format).toBe("webp");
+  }
+
+  const corrupt = await page.request.post("/api/upload", {
+    headers: { Origin: "http://localhost:3001" },
+    multipart: { file: { name: "corrupto.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a JPEG") } },
+  });
+  expect(corrupt.status()).toBe(400);
+  expect((await corrupt.json()).error).toContain("No se pudo leer la imagen");
+
+  const wrongOrigin = await page.request.post("/api/upload", {
+    headers: { Origin: "https://intruso.example" },
+    multipart: { file: { name: "test.jpg", mimeType: "image/jpeg", buffer: Buffer.from("invalid") } },
+  });
+  expect(wrongOrigin.status()).toBe(403);
+  expect((await request.get(`/api/media/${crypto.randomUUID()}.webp`)).status()).toBe(404);
+
+  await page.goto("/admin/productos/nuevo");
+  await page.evaluate(() => {
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (input === "/api/upload" && init?.body instanceof FormData) {
+        const file = init.body.get("file");
+        if (file instanceof File)
+          sessionStorage.setItem("test-upload-size", String(file.size));
+      }
+      return originalFetch(input, init);
+    };
+  });
+  const smallJpg = await sharp({ create: { width: 320, height: 400, channels: 3, background: "#aabbcc" } }).jpeg().toBuffer();
+  // A valid JPEG with trailing padding exercises the >4 MB browser path.
+  const largeJpg = Buffer.concat([smallJpg, Buffer.alloc(Math.ceil(4.6 * 1024 * 1024) - smallJpg.length)]);
+  const uploadResponse = page.waitForResponse(r => new URL(r.url()).pathname === "/api/upload" && r.request().method() === "POST");
+  await page.locator(".upload-label:visible input[type=file]").setInputFiles({ name: "grande.jpg", mimeType: "image/jpeg", buffer: largeJpg });
+  expect((await uploadResponse).status()).toBe(200);
+  const sentSize = await page.evaluate(() => Number(sessionStorage.getItem("test-upload-size")));
+  expect(sentSize).toBeGreaterThan(0);
+  expect(sentSize).toBeLessThan(4 * 1024 * 1024);
+  await expect(page.getByLabel("Texto alternativo")).toBeVisible();
 });
 test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2, venta y cancelación", async ({
   page,
