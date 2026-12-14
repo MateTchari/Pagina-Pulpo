@@ -1,11 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  ArrowDown,
-  Shirt,
-  Sparkles,
-  PackageCheck,
-} from "lucide-react";
+import { ArrowUpRight, ArrowDown, Sparkles } from "lucide-react";
 import { storeProducts } from "@/lib/store-data";
 import { settings } from "@/lib/services";
 import { ProductCard } from "@/components/product-card";
@@ -19,18 +13,17 @@ export default async function Home() {
       <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow">
-            <span className="dot" /> TU ESTILO. TUS REGLAS.
+            <span className="dot" /> VESTIDOS CON SU PALABRA.
           </span>
           <h1>
-            Una remera.
+            Otra forma
             <br />
-            Mil formas de
+            de llevar
             <br />
-            <em>ser vos.</em>
+            <em>el mensaje.</em>
           </h1>
           <p>
-            Diseños que te representan, colores que te acompañan. Encontrá esa
-            remera que dice todo sin decir nada.
+            Diseños que expresan nuestra identidad en Él.
           </p>
           <Link className="button" href="/tienda">
             Explorar la colección <ArrowUpRight size={20} />
@@ -103,28 +96,9 @@ export default async function Home() {
         <h2>
           Lo que llevás puesto
           <br />
-          también cuenta <em>tu historia.</em>
+          también cuenta <em>de su Amor.</em>
         </h2>
         <p>{s.description}</p>
-        <div className="values">
-          <div>
-            <Shirt />
-            <h3>Elegí a tu manera</h3>
-            <p>Explorá los colores y talles de cada diseño.</p>
-          </div>
-          <div>
-            <Sparkles />
-            <h3>Un toque personal</h3>
-            <p>Contanos tu idea en las notas del pedido.</p>
-          </div>
-          <div>
-            <PackageCheck />
-            <h3>Coordinación directa</h3>
-            <p>
-              La confirmación, el pago y la entrega se coordinan con el estudio.
-            </p>
-          </div>
-        </div>
       </section>
     </>
   );

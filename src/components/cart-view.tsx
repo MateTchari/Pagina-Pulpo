@@ -149,7 +149,7 @@ export function CartView({
               />
             </label>
             <label>
-              Notas o idea de personalización{" "}
+              Nota o detalle{" "}
               <span className="muted">(opcional)</span>
               <textarea name="note" maxLength={2000} rows={3} />
             </label>
