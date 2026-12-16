@@ -1808,10 +1808,16 @@ td input[type="checkbox"] {
   min-height: 0;
 }
 .hero-photo-panel .santos-hero-photo {
-  position: relative;
-  inset: auto;
-  height: auto;
-  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 760px) {
+  .hero-art.hero-photo-panel {
+    aspect-ratio: 1152 / 863;
+  }
 }
 .santos-hero-photo {
   position: absolute;
@@ -1908,16 +1914,11 @@ td input[type="checkbox"] {
   from { filter: brightness(1.035); }
   to { filter: brightness(1); }
 }
-.storefront .hero h1 em,
 .storefront .about h2 em {
   background-image: linear-gradient(var(--accent), var(--accent));
   background-position: left bottom;
   background-repeat: no-repeat;
   background-size: 100% 1px;
-}
-.storefront .hero h1 em {
-  background-position: left calc(100% - 0.16em);
-  animation: store-line-draw 1100ms ease 250ms both;
 }
 .storefront .santos-hero-photo {
   animation: store-photo-settle 1800ms ease-out both;

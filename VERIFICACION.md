@@ -1,5 +1,10 @@
 # Verificación del proyecto
 
+## Portada sin franjas y título sin subrayado — 16 de diciembre de 2026
+
+- Retirado el subrayado decorativo de “el mensaje”. La foto cubre el panel completo en escritorio; en móvil se conserva la proporción de la fotografía para evitar recortes innecesarios.
+- Revisado en Chromium a 390, 1024 y 1366 px: imagen y panel coinciden en anchura/altura, no hay fondo descubierto arriba o abajo, ni desbordamiento horizontal; el título no tiene fondo de subrayado. Inspección visual de los recortes de escritorio. Solo CSS y documentación, sin cambios funcionales.
+
 ## Dinamismo decorativo con prioridad funcional — 16 de diciembre de 2026
 
 - Retirado `StoreMotion` y sus observadores/atributos de ocultación. El dinamismo adicional es CSS decorativo: subrayados animados, brillo leve inicial de la foto y respuestas de enlaces/imágenes al mouse. La entrada de texto/foto no baja de 94% de opacidad; se retiró la entrada del botón principal y su desplazamiento al hover.
