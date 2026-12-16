@@ -3,7 +3,6 @@ import { Header } from "@/components/header";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { SocialLinks } from "@/components/social-links";
-import { StoreMotion } from "@/components/store-motion";
 export const dynamic = "force-dynamic";
 export default async function StoreLayout({
   children,
@@ -13,7 +12,6 @@ export default async function StoreLayout({
   const s = await settings();
   return (
     <div className="storefront" style={{ "--accent": s.accent } as React.CSSProperties}>
-      <StoreMotion />
       <Header name={s.name} logo={s.logoUrl} />
       <main>{children}</main>
       <footer>

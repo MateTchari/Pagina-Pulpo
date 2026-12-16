@@ -1884,32 +1884,74 @@ td input[type="checkbox"] {
   }
 }
 @keyframes store-enter {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0.94; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 .storefront .hero-copy > .eyebrow,
 .storefront .hero h1,
 .storefront .hero-copy > p,
-.storefront .hero-copy > .button,
 .storefront .hero-art {
   animation: store-enter 650ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
 }
 .storefront .hero h1 { animation-delay: 60ms; }
 .storefront .hero-copy > p { animation-delay: 110ms; }
-.storefront .hero-copy > .button { animation-delay: 160ms; }
 .storefront .hero-art { animation-delay: 90ms; }
-.store-motion-item {
-  transition: opacity 650ms ease var(--motion-delay, 0ms), transform 650ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--motion-delay, 0ms);
-}
-.store-motion-item[data-motion-pending="true"] {
-  opacity: 0;
-  transform: translateY(14px);
-}
-.store-motion-item:focus-within {
-  opacity: 1;
+/* Motion is decorative: no hidden content, moving hit targets or JS observers. */
+.storefront .button:hover:not(:disabled) {
   transform: none;
 }
+@keyframes store-line-draw {
+  from { background-size: 0% 1px; }
+  to { background-size: 100% 1px; }
+}
+@keyframes store-photo-settle {
+  from { filter: brightness(1.035); }
+  to { filter: brightness(1); }
+}
+.storefront .hero h1 em,
+.storefront .about h2 em {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+.storefront .hero h1 em {
+  animation: store-line-draw 1100ms ease 250ms both;
+}
+.storefront .santos-hero-photo {
+  animation: store-photo-settle 1800ms ease-out both;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .storefront .about h2 em {
+      animation: store-line-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
 @media (hover: hover) and (pointer: fine) {
+  .storefront .store-header nav a:not(.bag),
+  .storefront .product-meta h3 {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 280ms ease;
+  }
+  .storefront .store-header nav a:not(.bag):hover,
+  .storefront .store-header nav a:not(.bag):focus-visible,
+  .storefront .product-card:hover .product-meta h3,
+  .storefront .product-card:focus-visible .product-meta h3 {
+    background-size: 100% 1px;
+  }
+  .storefront .product-photo {
+    transition: box-shadow 300ms ease;
+  }
+  .storefront .product-card:hover .product-photo,
+  .storefront .product-card:focus-visible .product-photo {
+    box-shadow: 0 7px 20px #2527220d;
+  }
   .storefront .button svg,
   .storefront .product-arrow svg,
   .storefront .hero-caption > svg {
@@ -1920,10 +1962,6 @@ td input[type="checkbox"] {
   .storefront .hero-caption:hover > svg { transform: translateY(3px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .store-motion-item[data-motion-pending="true"] {
-    opacity: 1;
-    transform: none;
-  }
   .ticker-track {
     width: 100%;
     transform: none;

@@ -12,7 +12,7 @@ El checkout permite celular opcional con código de país y validación de forma
 
 Email de solicitud con número, resumen y enlace privado: código preparado y registro persistente por pedido. Requiere configurar una cuenta SMTP antes de enviar correos reales. Ver [configuración del correo de pedidos](docs/CORREO_PEDIDOS.md). Una falla del correo no impide registrar el pedido ni muestra una confirmación falsa de envío.
 
-La tienda incorpora entradas discretas en la portada, apariciones suaves al recorrer secciones y productos y pequeños efectos al pasar el mouse. Respeta movimiento reducido y mantiene el contenido disponible sin JavaScript; no aplica animaciones de aparición a los formularios ni al panel administrativo.
+La tienda incorpora detalles decorativos con CSS: entrada discreta de textos e imagen de portada, subrayados que se dibujan y pequeñas respuestas al pasar el mouse. Se retiraron los observadores JavaScript y los efectos que ocultaban contenido fuera de pantalla. Los efectos no cambian la posición de los botones ni se aplican a campos de formulario o al panel administrativo. Se respeta movimiento reducido.
 
 ## Pedido por WhatsApp
 

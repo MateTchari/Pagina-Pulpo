@@ -1,5 +1,12 @@
 # Verificación del proyecto
 
+## Dinamismo decorativo con prioridad funcional — 16 de diciembre de 2026
+
+- Retirado `StoreMotion` y sus observadores/atributos de ocultación. El dinamismo adicional es CSS decorativo: subrayados animados, brillo leve inicial de la foto y respuestas de enlaces/imágenes al mouse. La entrada de texto/foto no baja de 94% de opacidad; se retiró la entrada del botón principal y su desplazamiento al hover.
+- No se modificaron handlers, estados, validaciones, servicios ni rutas de compra/administración. Los efectos de scroll decorativo usan detección de soporte CSS y los efectos nuevos respetan movimiento reducido.
+- TypeScript y trece pruebas unitarias aprobados. Circuito completo de navegador aprobado: producto/foto, selección de talle/cantidad, carrito, WhatsApp con importes históricos, confirmación/stock, Excel y anulación con reposición.
+- Revisión en Chromium a 390/1280 px: ausencia de atributos de ocultación, botones con idéntica geometría antes/después del hover, navegación interna correcta, sin desbordamiento y movimiento reducido respetado. No se afirma funcionamiento general de la aplicación sin JavaScript: el renderizado dinámico y las funciones de compra dependen de React; los efectos añadidos no incorporan JavaScript.
+
 ## Movimiento sutil en la tienda — 16 de diciembre de 2026
 
 - Entrada suave de portada (10 px, 650 ms), aparición de secciones/productos al entrar en pantalla (14 px, una sola vez) y pequeños movimientos de flechas al pasar el mouse en equipos con puntero preciso. La cinta sigue como única animación permanente.
