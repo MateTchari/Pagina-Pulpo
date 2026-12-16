@@ -1,5 +1,11 @@
 # Verificación del proyecto
 
+## Cinta continua — 16 de diciembre de 2026
+
+- Reemplazada la disposición de dos filas por una cinta horizontal con movimiento lineal continuo. Dos grupos idénticos permiten cerrar el ciclo sin salto; la copia visual está oculta a lectores de pantalla.
+- Comprobación en Chromium a 320, 390 y 1280 píxeles: desplazamiento real, una sola fila, 55/61 px de alto y sin desbordamiento horizontal de la página. Diferencia al cerrar el ciclo inferior a un píxel. Capturas en `test-results/cinta-animada-*.png`.
+- Verificada la preferencia de movimiento reducido: se detiene la animación, se oculta la copia y se muestran las frases sin desplazamiento. TypeScript aprobado. Ajustada la comprobación de disposición de la cinta en la prueba existente de navegador.
+
 ## Contraseña administrativa — 16 de diciembre de 2026
 
 - Mínimo de 8 caracteres y máximo de 128, compartidos por el alta de administradores y Better Auth. El comando permite precargar email/nombre y sigue leyendo la contraseña oculta desde una terminal interactiva.

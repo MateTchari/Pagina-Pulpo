@@ -407,26 +407,37 @@ legend strong {
 .ticker {
   background: var(--ink);
   color: #f4f3e9;
+  padding: 18px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 28s linear infinite;
+}
+.ticker-group {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  gap: 25px;
-  padding: 20px 5%;
-  font-size: 23px;
-  overflow: hidden;
-  white-space: nowrap;
-  flex-wrap: wrap;
+  flex-shrink: 0;
+  min-width: 100vw;
+  gap: 48px;
+  padding: 0 24px;
 }
-.ticker span {
+.ticker-item > span {
   font-size: 10px;
   letter-spacing: 2px;
 }
 .ticker-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  min-width: 0;
+  gap: 28px;
+  flex-shrink: 0;
+}
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 .section {
   padding: 65px 6%;
@@ -1466,19 +1477,18 @@ td input[type="checkbox"] {
     font-size: 15px;
   }
   .ticker {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    padding: 18px 16px;
-    gap: 16px;
-    white-space: normal;
+    padding: 15px 0;
   }
-  .ticker span {
-    font-size: 8px;
-    letter-spacing: 1px;
+  .ticker-group {
+    gap: 32px;
+    padding: 0 16px;
+  }
+  .ticker-item > span {
+    font-size: 9px;
+    letter-spacing: 1.4px;
   }
   .ticker-item {
-    gap: 10px;
+    gap: 24px;
   }
   .section {
     padding: 40px 5%;
@@ -1881,6 +1891,19 @@ td input[type="checkbox"] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    width: 100%;
+    transform: none;
+  }
+  .ticker-group {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+  }
+  .ticker-group[aria-hidden="true"] {
+    display: none;
+  }
   * {
     scroll-behavior: auto !important;
     animation: none !important;

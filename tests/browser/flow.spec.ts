@@ -87,13 +87,10 @@ test("acceso privado y protecciones de escritura", async ({
   await expect(page.locator(".brand-story")).toContainText("SANTOS nace de entender");
   for (const width of [320, 390, 768]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const element of await page.locator(".ticker > *").all()) {
-      const box = await element.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.x).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
-    }
-    expect(await page.locator(".ticker span").evaluateAll(nodes => nodes.some(node => node.scrollWidth > node.clientWidth))).toBe(false);
+    const rows = await page.locator('.ticker-group:not([aria-hidden]) .ticker-item').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+    expect(new Set(rows).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.locator(".ticker-item > span").evaluateAll(nodes => nodes.some(node => node.scrollWidth > node.clientWidth))).toBe(false);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "test-results/santos-cinta-mobile.png", fullPage: true });
