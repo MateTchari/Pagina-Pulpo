@@ -19,6 +19,7 @@ export default async function OrderPage({
       total: true,
       currency: true,
       createdAt: true,
+      confirmationEmail: { select: { sentAt: true } },
       items: {
         select: {
           productName: true,
@@ -62,6 +63,7 @@ export default async function OrderPage({
         </div>
       </div>
       <p className="notice">
+        {o.confirmationEmail?.sentAt && <>Enviamos el número de pedido y este enlace a tu email. Revisá también la carpeta de spam. </>}
         Conservá este enlace privado para consultar el estado. El pedido no
         acredita un pago. El pago y la entrega se coordinan directamente con el
         estudio.

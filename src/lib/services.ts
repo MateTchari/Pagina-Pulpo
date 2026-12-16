@@ -200,11 +200,13 @@ export async function createOrder(raw: unknown) {
           publicToken: randomBytes(32).toString("hex"),
           customerName: input.customerName,
           customerEmail: input.customerEmail,
+          customerPhone: input.customerPhone,
           note: input.note,
           currency: settings.currency,
           total,
           items: { create: lines },
           history: { create: { status: "PENDING" } },
+          confirmationEmail: { create: {} },
         },
       });
       return { token: order.publicToken };
@@ -321,6 +323,7 @@ export async function settings() {
       currency: "ARS",
       accent: "#c45135",
       logoUrl: "/brand/santos-logo-black.png",
+      heroImageUrl: null,
       ordersEnabled: false,
       instagramUrl: "https://www.instagram.com/santos.concept/",
       whatsappNumber: "5491158066539",

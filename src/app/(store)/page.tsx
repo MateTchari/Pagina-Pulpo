@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ArrowDown, Sparkles } from "lucide-react";
+import { ArrowUpRight, ArrowDown } from "lucide-react";
 import { storeProducts } from "@/lib/store-data";
 import { settings } from "@/lib/services";
 import { ProductCard } from "@/components/product-card";
@@ -40,34 +40,25 @@ export default async function Home() {
         </div>
         <div
           className="hero-art"
-          aria-label="Vista provisoria de remeras SANTOS"
+          aria-label={s.heroImageUrl ? "Diseños SANTOS" : "Vista provisoria de remeras SANTOS"}
         >
           <div className="orbit orbit-one" />
           <div className="orbit orbit-two" />
           <span className="art-index">SANTOS / ESTUDIO</span>
           <img
             className="santos-hero-photo"
-            src="/brand/santos-shirts-v2.webp"
-            alt="Mockup provisorio de remeras SANTOS negra y blanca con el logo de la marca"
+            src={s.heroImageUrl || "/brand/santos-shirts-v2.webp"}
+            alt={s.heroImageUrl ? "Fotografía de la colección SANTOS" : "Mockup provisorio de remeras SANTOS negra y blanca con el logo de la marca"}
           />
-          <div className="art-note">
-            Diseñá tu forma
-            <br />
-            de estar en el mundo. <Sparkles size={18} />
-          </div>
-          <span className="art-label">
+          {!s.heroImageUrl && <span className="art-label">
             VISTA DE REFERENCIA · IMAGEN PROVISORIA
-          </span>
+          </span>}
         </div>
       </section>
       <div className="ticker">
-        <span>DISEÑOS PROPIOS</span>
-        <Brand mark light />
-        <span>EXPRESÁ TU ESTILO</span>
-        <Brand mark light />
-        <span>ENCONTRÁ TU FAVORITA</span>
-        <Brand mark light />
-        <span>HECHO PARA VOS</span>
+        {["DISEÑOS PROPIOS", "EXPRESÁ TU ESTILO", "ENCONTRÁ TU FAVORITA", "HECHO PARA VOS"].map(text => (
+          <span className="ticker-item" key={text}><span>{text}</span><Brand mark light /></span>
+        ))}
       </div>
       <section className="section" id="coleccion">
         <div className="section-heading">
@@ -99,6 +90,10 @@ export default async function Home() {
           también cuenta <em>de su Amor.</em>
         </h2>
         <p>{s.description}</p>
+        <div className="brand-story">
+          <p>SANTOS nace de entender que no tenemos que ser perfectos ni sin mancha, sino estar dedicados a Dios.</p>
+          <p>Somos una marca de indumentaria y merchandising cristiano creada para que cada diseño sea una herramienta que hable del amor de Dios antes de que digamos una palabra.</p>
+        </div>
       </section>
     </>
   );

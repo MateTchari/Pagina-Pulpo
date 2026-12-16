@@ -1,5 +1,16 @@
 # Verificación del proyecto
 
+## Cambios del PDF Página Santos — 16 de diciembre de 2026
+
+- Aplicados los textos solicitados en el anuncio, resumen del carrito y El estudio. Retirado el cartel “Diseñá tu forma…”. Cinta móvil reorganizada en dos columnas, conservando las cuatro frases y sus logos completos.
+- Celular opcional normalizado en formato internacional, persistente y visible en administración y Excel. No hay SMS ni verificación de titularidad, por indicación expresa del usuario.
+- Foto de portada editable desde Configuración, con almacenamiento persistente existente. La fotografía definitiva sigue pendiente de recibir; mientras tanto se conserva el mockup marcado como provisorio.
+- Email transaccional SMTP con número, resumen y enlace privado del pedido. Registro único por pedido, exclusión mutua de envíos concurrentes, estado visible en administración y reintento manual protegido por sesión/origen/límite de frecuencia. La falta de configuración o un fallo de SMTP no pierde el pedido ni informa falsamente al comprador que el email fue enviado.
+- Once pruebas unitarias y diez de integración aprobadas. Se verificaron normalización de celular, columna Excel, escape de HTML en el correo, enlace HTTPS al dominio configurado, ausencia de envío sin credenciales, envío único ante concurrencia y conservación del pedido si falla el transporte. El transporte SMTP se simuló: no se enviaron emails reales ni hay cuenta configurada.
+- Cuatro pruebas de navegador aprobadas: cinta sin recortes a 320/390/768 px, textos y desaparición del cartel, foto de portada cargada desde Configuración, pedido con celular, recepción sin falso aviso de email enviado, venta/stock/cancelación y Excel. La prueba de portada se repitió tras corregir la selección del formulario visible en Playwright.
+- Instalador SQL probado como actualización de la versión anterior y repetición, conservando un producto previo. Resultado: 17 tablas incluyendo migraciones, todas con RLS. Las pruebas y fixtures se ejecutaron únicamente en PostgreSQL local aislado.
+- Configuración SMTP documentada en `docs/CORREO_PEDIDOS.md`. Falta la cuenta emisora para probar entrega real, además de recibir/cargar las fotografías definitivas.
+
 ## Eliminación de productos — 5 de diciembre de 2026
 
 - Botón Eliminar con confirmación en Productos, disponible también para borradores. La ruta DELETE exige autenticación administrativa y mismo origen.

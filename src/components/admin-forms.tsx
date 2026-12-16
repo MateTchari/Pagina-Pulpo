@@ -488,6 +488,26 @@ export function OrderActions({
     </div>
   );
 }
+export function OrderEmailButton({ id }: { id: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return <>
+    <button className="button secondary" disabled={busy} onClick={async () => {
+      if (!confirm("¿Enviar el email del pedido al comprador? Si hubo un envío sin confirmar, podría recibirlo otra vez.")) return;
+      setBusy(true);
+      setError("");
+      try {
+        await post(`admin/orders/${id}/email`, {});
+        router.refresh();
+      } catch (error) {
+        setError(message(error));
+      } finally { setBusy(false); }
+    }}>{busy ? "Enviando…" : "Enviar email del pedido"}</button>
+    {error && <p className="error" role="alert">{error}</p>}
+  </>;
+}
+
 export function DeleteProductButton({ id, name }: { id: string; name: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -544,6 +564,7 @@ export function SettingsForm({
     currency: string;
     accent: string;
     logoUrl: string | null;
+    heroImageUrl?: string | null;
     ordersEnabled: boolean;
     instagramUrl: string;
     whatsappNumber: string;
@@ -635,6 +656,25 @@ export function SettingsForm({
           }}
         />
       </label>
+      <label>
+        Foto de portada (JPG, PNG o WebP)
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async (event) => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          setBusy(true);
+          setError("");
+          try {
+            const url = await upload(file);
+            setData(d => ({ ...d, heroImageUrl: url }));
+            setSuccess("");
+          } catch (error) { setError(message(error)); }
+          finally { setBusy(false); event.target.value = ""; }
+        }} />
+      </label>
+      {data.heroImageUrl && <div>
+        <img src={data.heroImageUrl} alt="Vista previa de la portada" style={{ maxWidth: "100%", width: 280, maxHeight: 220, objectFit: "cover" }} />
+        <button type="button" className="text-link" onClick={() => setData(d => ({ ...d, heroImageUrl: null }))}>Quitar foto de portada</button>
+      </div>}
       {data.logoUrl && (
         <div className="inline">
           <img src={data.logoUrl} alt="Logo" width={80} />

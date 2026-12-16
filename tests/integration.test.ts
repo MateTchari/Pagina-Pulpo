@@ -1,5 +1,6 @@
 import "dotenv/config";
-import { test, before, after } from "node:test";
+import { test, before, after, mock } from "node:test";
+import nodemailer, { type SendMailOptions } from "nodemailer";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -29,6 +30,7 @@ const { getAuth } = await import("../src/lib/auth");
 const auth = getAuth();
 const { createExcelExport } = await import("../src/lib/excel-export");
 const { default: readExcelFile } = await import("read-excel-file/node");
+const { sendOrderEmail } = await import("../src/lib/order-email");
 const adminId = crypto.randomUUID();
 const password = crypto.randomUUID() + "!aB1";
 const base = {
@@ -108,6 +110,53 @@ after(async () => {
   await clean();
   await db.$disconnect();
 });
+test("pedido persiste celular y email pendiente; envío concurrente único y fallos no eliminan el pedido", async () => {
+  const product = await saveProduct({ ...base, slug: "correo", variants: [{ ...base.variants[0], sku: "MAIL-TEST" }] }, adminId);
+  const variant = await db.variant.findFirstOrThrow({ where: { productId: product.id } });
+  await adjustStock({ variantId: variant.id, quantity: 10, reason: "Prueba" }, adminId);
+  const input = { ...buyer(), customerPhone: "+54 9 11 1234-5678", items: [{ variantId: variant.id, quantity: 1 }] };
+  const result = await createOrder(input);
+  await createOrder(input);
+  const order = await db.order.findUniqueOrThrow({ where: { publicToken: result.token }, include: { confirmationEmail: true } });
+  assert.equal(order.customerPhone, "+5491112345678");
+  assert.equal(order.confirmationEmail?.status, "pending");
+  assert.equal(await db.orderEmail.count({ where: { orderId: order.id } }), 1);
+
+  const keys = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "NEXT_PUBLIC_APP_URL"];
+  const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  const sent: SendMailOptions[] = [];
+  let fail = false;
+  const transport = mock.method(nodemailer, "createTransport", () => ({ sendMail: async (message: SendMailOptions) => {
+    if (fail) throw new Error("SMTP offline");
+    sent.push(message);
+    await new Promise(resolve => setTimeout(resolve, 30));
+    return { accepted: ["cliente@example.com"] };
+  } } as ReturnType<typeof nodemailer.createTransport>));
+  try {
+    for (const key of keys.filter(key => key.startsWith("SMTP_"))) delete process.env[key];
+    assert.equal(await sendOrderEmail(result.token), false);
+    assert.equal(sent.length, 0);
+    Object.assign(process.env, { SMTP_HOST: "smtp.test.invalid", SMTP_PORT: "465", SMTP_USER: "test", SMTP_PASSWORD: "test", SMTP_FROM: "santos@example.com", NEXT_PUBLIC_APP_URL: "https://santos.example.com" });
+    await Promise.all([sendOrderEmail(result.token), sendOrderEmail(result.token)]);
+    assert.equal(sent.length, 1);
+    assert.ok(String(sent[0].text).includes(`/pedido/${result.token}`));
+    assert.equal((await db.orderEmail.findUniqueOrThrow({ where: { orderId: order.id } })).status, "sent");
+    await sendOrderEmail(result.token);
+    assert.equal(sent.length, 1);
+    fail = true;
+    const failed = await createOrder({ ...input, idempotencyKey: crypto.randomUUID() });
+    assert.equal(await sendOrderEmail(failed.token), false);
+    const failedOrder = await db.order.findUniqueOrThrow({ where: { publicToken: failed.token }, include: { confirmationEmail: true } });
+    assert.equal(failedOrder.confirmationEmail?.status, "failed");
+    assert.equal(failedOrder.status, "PENDING");
+    const excel = await readExcelFile(await createExcelExport({ productId: product.id, datasets: [{ key: "orders", columns: ["customerPhone"] }] }));
+    assert.deepEqual(excel.find(s => s.sheet === "Pedidos")!.data.slice(1), [["+5491112345678"], ["+5491112345678"]]);
+  } finally {
+    transport.mock.restore();
+    for (const key of keys) { if (previous[key] === undefined) delete process.env[key]; else process.env[key] = previous[key]; }
+  }
+});
+
 test("eliminar productos borra variantes e imágenes y conserva productos con historial", async () => {
   const product = await saveProduct({ ...base, slug: "eliminar", variants: [{ ...base.variants[0], sku: "DELETE-TEST" }],
     images: [{ url: `/api/media/${crypto.randomUUID()}.webp`, alt: "Prueba" }] }, adminId);

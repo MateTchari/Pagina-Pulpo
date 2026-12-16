@@ -75,6 +75,7 @@ export default async function Orders({
                   <td>
                     {o.customerName}
                     <small>{o.customerEmail}</small>
+                    {o.customerPhone && <small>{o.customerPhone}</small>}
                   </td>
                   <td>
                     {o.items

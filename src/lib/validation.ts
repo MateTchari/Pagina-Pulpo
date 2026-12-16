@@ -55,10 +55,15 @@ export const productSchema = z
         path: ["variants"],
       });
   });
+export const contactPhoneSchema = z.preprocess(
+  (value) => typeof value === "string" ? value.trim().replace(/[\s().-]/g, "") || undefined : value,
+  z.string().regex(/^\+[1-9]\d{7,14}$/, "Ingresá el celular con código de país, por ejemplo +54 9 11 1234 5678.").optional(),
+);
 export const checkoutSchema = z.object({
   idempotencyKey: z.string().uuid(),
   customerName: z.string().trim().min(2).max(120),
   customerEmail: z.email().max(200),
+  customerPhone: contactPhoneSchema,
   note: z.string().trim().max(2000).optional(),
   items: z
     .array(
@@ -71,6 +76,7 @@ export const checkoutSchema = z.object({
     .max(50),
 });
 export const settingsSchema = z.object({
+  heroImageUrl: z.string().regex(/^$|^\/api\/media\/[a-f0-9-]+\.webp$/).nullable().optional(),
   name: z.string().trim().min(2).max(100),
   description: z.string().trim().max(1000),
   currency: z

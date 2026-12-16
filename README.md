@@ -4,6 +4,14 @@ Next.js App Router, TypeScript, Tailwind, componentes reutilizables con Radix (p
 
 La aplicación funciona únicamente con la base de datos real. Se retiraron el catálogo y el panel de demostración; no se usa localStorage para ventas, productos ni inventario.
 
+## Cambios del cliente — diciembre de 2026
+
+Textos del PDF “Página Santos” aplicados al carrito, anuncio y sección El estudio; eliminado el cartel de la portada y corregida la cinta móvil para que no corte las frases. La imagen definitiva se carga en **Admin → Configuración → Foto de portada**; hasta cargarla se conserva el mockup identificado como provisorio.
+
+El checkout permite celular opcional con código de país y validación de formato, visible en pedidos y exportable a Excel. Por indicación del usuario no se verifica por SMS ni se afirma que el número sea real.
+
+Email de solicitud con número, resumen y enlace privado: código preparado y registro persistente por pedido. Requiere configurar una cuenta SMTP antes de enviar correos reales. Ver [configuración del correo de pedidos](docs/CORREO_PEDIDOS.md). Una falla del correo no impide registrar el pedido ni muestra una confirmación falsa de envío.
+
 ## Acceso al administrador
 
 En **Productos → Eliminar** se pueden borrar definitivamente productos sin pedidos, movimientos ni stock. Se eliminan sus variantes, fotos asociadas e historial de precios. Si hay historial operativo, se rechaza el borrado y se puede usar **Despublicar** para retirarlos de la tienda sin alterar ventas ni inventario. Los archivos de imagen se conservan porque también pueden estar usados como logo o en otros productos.

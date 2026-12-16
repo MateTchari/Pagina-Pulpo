@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/security";
 import { db } from "@/lib/db";
 import { AdminTitle } from "@/components/admin-shared";
-import { OrderActions } from "@/components/admin-forms";
+import { OrderActions, OrderEmailButton } from "@/components/admin-forms";
+import { emailConfigured } from "@/lib/order-email";
 import { labels } from "@/lib/order-state";
 import { money } from "@/lib/money";
 import { Badge } from "@/components/ui";
@@ -14,7 +15,7 @@ export default async function OrderDetail({
   await requireAdminPage();
   const o = await db.order.findUnique({
     where: { id: (await params).id },
-    include: { items: true, history: { orderBy: { createdAt: "asc" } } },
+    include: { items: true, history: { orderBy: { createdAt: "asc" } }, confirmationEmail: true },
   });
   if (!o) notFound();
   return (
@@ -29,6 +30,9 @@ export default async function OrderDetail({
         <section className="panel">
           <h2>{o.customerName}</h2>
           <a href={`mailto:${o.customerEmail}`}>{o.customerEmail}</a>
+          {o.customerPhone && <p><a href={`tel:${o.customerPhone}`}>Celular: {o.customerPhone}</a></p>}
+          <p className="muted">Email del pedido: {o.confirmationEmail?.sentAt ? "enviado" : !emailConfigured() ? "pendiente de configurar" : o.confirmationEmail?.status === "sending" ? "envío sin confirmar" : "pendiente de envío"}.</p>
+          {!o.confirmationEmail?.sentAt && emailConfigured() && <OrderEmailButton id={o.id} />}
           <p className="description">{o.note || "Sin notas del comprador."}</p>
           <p className="muted">
             Creado{" "}

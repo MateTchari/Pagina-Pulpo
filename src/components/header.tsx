@@ -8,7 +8,7 @@ export function Header({ name, logo }: { name: string; logo: string | null }) {
   return (
     <>
       <div className="announcement">
-        Diseños que hablan de vos. Encontrá tu próxima remera.
+        Encontrá tu próxima remera
       </div>
       <header className="store-header">
         <Link href="/" className="brand">

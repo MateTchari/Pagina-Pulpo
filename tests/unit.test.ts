@@ -2,9 +2,29 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { margins } from "../src/lib/money";
 import { addLine, type CartLine } from "../src/lib/cart";
-import { checkoutSchema, productSchema } from "../src/lib/validation";
+import { checkoutSchema, productSchema, contactPhoneSchema } from "../src/lib/validation";
+import { orderEmailContent } from "../src/lib/order-email";
 import { transitions } from "../src/lib/order-state";
 import { databaseUrl } from "../src/lib/database-url";
+
+test("celular de contacto normaliza formato sin afirmar que está verificado", () => {
+  assert.equal(contactPhoneSchema.parse("+54 (9) 11 1234-5678"), "+5491112345678");
+  assert.equal(contactPhoneSchema.parse(""), undefined);
+  assert.equal(contactPhoneSchema.parse(undefined), undefined);
+  for (const invalid of ["hola", "1234", "1112345678", "+00123456789", "+5491234567890123456"])
+    assert.equal(contactPhoneSchema.safeParse(invalid).success, false);
+});
+
+test("email de pedido incluye número, enlace privado correcto y escapa datos del comprador", () => {
+  const message = orderEmailContent({ id: "order-12345678", customerName: '<img src=x onerror="alert(1)">', publicToken: "a".repeat(64), total: "26000", currency: "ARS",
+    items: [{ quantity: 1, productName: "Remera <script>", color: "Crudo", size: "M" }] }, "https://santos-concept.vercel.app");
+  assert.match(message.subject, /12345678/);
+  assert.ok(message.text.includes(`https://santos-concept.vercel.app/pedido/${"a".repeat(64)}`));
+  assert.ok(message.text.includes("Envío a cargo del comprador."));
+  assert.ok(message.html.includes("&lt;script&gt;"));
+  assert.equal(message.html.includes("<img src=x"), false);
+  assert.throws(() => orderEmailContent({ id: "id", customerName: "Nombre", publicToken: "token", total: "1", currency: "ARS", items: [] }, "http://inseguro.example"));
+});
 
 test("Supabase exige TLS sin perder credenciales ni otros parámetros", () => {
   const original = "postgresql://postgres.test:p%40ss@aws-0-us-west-2.pooler.supabase.com:6543/postgres?application_name=santos";

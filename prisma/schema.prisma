@@ -130,6 +130,7 @@ model Order {
   requestHash String
   customerName String
   customerEmail String
+  customerPhone String?
   note String?
   currency String
   status OrderStatus @default(PENDING)
@@ -141,8 +142,20 @@ model Order {
   items OrderItem[]
   history OrderHistory[]
   movements StockMovement[]
+  confirmationEmail OrderEmail?
   @@index([status, createdAt])
   @@index([confirmedAt])
+}
+model OrderEmail {
+  orderId String @id
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status String @default("pending")
+  attempts Int @default(0)
+  attemptedAt DateTime?
+  sentAt DateTime?
+  errorCode String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 model OrderItem {
   id String @id @default(cuid())
@@ -187,6 +200,7 @@ model Settings {
   currency String @default("ARS")
   accent String @default("#c45135")
   logoUrl String?
+  heroImageUrl String?
   instagramUrl String @default("https://www.instagram.com/santos.concept/")
   whatsappNumber String @default("5491158066539")
   ordersEnabled Boolean @default(false)

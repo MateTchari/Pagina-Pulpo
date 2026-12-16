@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma, OrderStatus } from "@prisma/client";
 import { ZodError, z } from "zod";
 import { db } from "@/lib/db";
+import { sendOrderEmail } from "@/lib/order-email";
 import {
   AppError,
   publicRateLimit,
@@ -16,6 +17,7 @@ import {
   saveSettings,
 } from "@/lib/services";
 export const runtime = "nodejs";
+export const maxDuration = 60;
 export async function POST(
   request: NextRequest,
   ctx: { params: Promise<{ path: string[] }> },
@@ -28,7 +30,10 @@ export async function POST(
     if (path.join("/") === "orders") {
       // Global database bucket: no trust in proxy headers supplied by visitors.
       await publicRateLimit("checkout-global", 60);
-      return NextResponse.json(await createOrder(await request.json()));
+      const order = await createOrder(await request.json());
+      // The order is committed first; a mail outage must not lose the purchase.
+      await sendOrderEmail(order.token).catch(() => console.error("No se pudo completar el envío del email del pedido"));
+      return NextResponse.json(order);
     }
     const admin = await requireAdmin();
     const raw: unknown = await request.json();

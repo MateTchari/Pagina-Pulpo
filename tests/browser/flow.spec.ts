@@ -80,7 +80,23 @@ test("acceso privado y protecciones de escritura", async ({
   expect(uploadDenied.status()).toBe(401);
   expect((await request.delete("/api/admin/products/nonexistent", { headers: { Origin: "http://localhost:3001" } })).status()).toBe(401);
   expect((await request.delete("/api/admin/products/nonexistent", { headers: { Origin: "https://intruso.example" } })).status()).toBe(403);
+  expect((await request.post("/api/admin/orders/nonexistent/email", { headers: { Origin: "http://localhost:3001" } })).status()).toBe(401);
   await page.goto("/");
+  await expect(page.locator(".announcement")).toHaveText("Encontrá tu próxima remera");
+  await expect(page.locator(".art-note")).toHaveCount(0);
+  await expect(page.locator(".brand-story")).toContainText("SANTOS nace de entender");
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const element of await page.locator(".ticker > *").all()) {
+      const box = await element.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    }
+    expect(await page.locator(".ticker span").evaluateAll(nodes => nodes.some(node => node.scrollWidth > node.clientWidth))).toBe(false);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "test-results/santos-cinta-mobile.png", fullPage: true });
   await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Instagram de SANTOS" }),
@@ -168,6 +184,16 @@ test("fotos JPG, PNG y WebP persisten en PostgreSQL y los JPG grandes se optimiz
   expect(sentSize).toBeGreaterThan(0);
   expect(sentSize).toBeLessThan(4 * 1024 * 1024);
   await expect(page.getByLabel("Texto alternativo")).toBeVisible();
+  await page.goto("/admin/configuracion");
+  await page.locator("form:visible").getByLabel("Foto de portada", { exact: false }).setInputFiles({ name: "portada.jpg", mimeType: "image/jpeg", buffer: smallJpg });
+  await expect(page.getByAltText("Vista previa de la portada")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar configuración" }).click();
+  await expect(page.getByText("Configuración guardada.")).toBeVisible();
+  const cover = (await db.settings.findUniqueOrThrow({ where: { id: "business" } })).heroImageUrl;
+  expect(cover).toMatch(/^\/api\/media\//);
+  await page.goto("/");
+  await expect(page.locator(".santos-hero-photo")).toHaveAttribute("src", cover!);
+  await expect(page.locator(".art-label")).toHaveCount(0);
 });
 test("eliminar exige confirmación, quita el producto y protege el historial", async ({ page }) => {
   const product = await db.product.create({ data: {
@@ -235,7 +261,7 @@ test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2
     .png()
     .toBuffer();
   await page
-    .locator("input[type=file]")
+    .locator(".upload-label:visible input[type=file]")
     .setInputFiles({ name: "test.png", mimeType: "image/png", buffer: image });
   await expect(page.getByLabel("Texto alternativo")).toBeVisible();
   await page.getByLabel("color variante 1", { exact: true }).fill("Negro");
@@ -287,6 +313,8 @@ test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2
   await page.getByRole("link", { name: "Continuar con el pedido" }).click();
   await page.getByLabel("Nombre y apellido").fill("Cliente navegador");
   await page.getByLabel("Email de contacto").fill("cliente@example.com");
+  await page.getByLabel("Celular de contacto").fill("+54 9 11 1234 5678");
+  await expect(page.getByText("Pago y entrega a coordinar. Envío a cargo del comprador.", { exact: true })).toBeVisible();
   await page.getByLabel("Entiendo que el pedido requiere confirmación").check();
   await page.getByRole("button", { name: "Crear pedido pendiente" }).click();
   await expect(page).toHaveURL(/pedido\/[a-f0-9]{64}/);
@@ -297,6 +325,8 @@ test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2
   const order = await db.order.findUniqueOrThrow({
     where: { publicToken: token },
   });
+  expect(order.customerPhone).toBe("+5491112345678");
+  await expect(page.getByText("Enviamos el número de pedido", { exact: false })).toHaveCount(0);
   expect(
     (await db.variant.findUniqueOrThrow({ where: { sku: "BROWSER-M" } })).stock,
   ).toBe(10);

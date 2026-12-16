@@ -415,10 +415,18 @@ legend strong {
   font-size: 23px;
   overflow: hidden;
   white-space: nowrap;
+  flex-wrap: wrap;
 }
 .ticker span {
   font-size: 10px;
   letter-spacing: 2px;
+}
+.ticker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
 }
 .section {
   padding: 65px 6%;
@@ -1458,12 +1466,19 @@ td input[type="checkbox"] {
     font-size: 15px;
   }
   .ticker {
-    justify-content: start;
-    padding: 16px 20px;
-    gap: 23px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    padding: 18px 16px;
+    gap: 16px;
+    white-space: normal;
   }
   .ticker span {
     font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .ticker-item {
+    gap: 10px;
   }
   .section {
     padding: 40px 5%;
@@ -1802,10 +1817,17 @@ td input[type="checkbox"] {
 .hero-art .art-note {
   font-size: 16px;
 }
-.ticker > .santos-mark {
+.ticker .santos-mark {
   width: 14px;
   height: 25px;
   flex-shrink: 0;
+}
+.brand-story {
+  max-width: 740px;
+  margin: 24px auto 0;
+}
+.brand-story p {
+  line-height: 1.75;
 }
 .photo-placeholder {
   position: relative;

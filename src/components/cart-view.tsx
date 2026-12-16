@@ -40,6 +40,7 @@ export function CartView({
       const content = {
         customerName: form.get("name"),
         customerEmail: form.get("email"),
+        customerPhone: form.get("phone"),
         note: form.get("note"),
         items: lines.map((l) => ({
           variantId: l.variantId,
@@ -149,6 +150,11 @@ export function CartView({
               />
             </label>
             <label>
+              Celular de contacto <span className="muted">(opcional)</span>
+              <input name="phone" type="tel" autoComplete="tel" maxLength={40} placeholder="+54 9 11 5806 6539" aria-describedby="phone-help" />
+              <small id="phone-help" className="muted">Incluí el código de país. Por ejemplo: +54 9 11 1234 5678.</small>
+            </label>
+            <label>
               Nota o detalle{" "}
               <span className="muted">(opcional)</span>
               <textarea name="note" maxLength={2000} rows={3} />
@@ -182,8 +188,7 @@ export function CartView({
           <strong>{money(total, currency)}</strong>
         </div>
         <p className="fine-print">
-          Precio definitivo de productos calculado por el servidor al crear el
-          pedido. Pago y entrega a coordinar; envío no incluido.
+          Pago y entrega a coordinar. Envío a cargo del comprador.
         </p>
         {checkout ? (
           <button

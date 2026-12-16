@@ -10,7 +10,7 @@ const migrations = readdirSync(root, { withFileTypes: true }).filter(e => e.isDi
 const quote = value => "'" + value.replaceAll("'", "''") + "'";
 const names = ['User', 'Session', 'Account', 'Verification', 'RateLimit', 'Product', 'ProductImage', 'Variant', 'PriceHistory', 'Order', 'OrderItem', 'OrderHistory', 'StockMovement', 'Settings'];
 // Keep the baseline table check compatible with installations predating media.
-const allNames = [...names, 'MediaAsset'];
+const allNames = [...names, 'MediaAsset', 'OrderEmail'];
 const expected = migrations.map(m => `(${quote(m.name)}, ${quote(m.checksum)})`).join(',\n      ');
 const ledger = `CREATE TABLE public."_prisma_migrations" (
   "id" VARCHAR(36) NOT NULL PRIMARY KEY,

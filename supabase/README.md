@@ -4,7 +4,7 @@
 
 En el proyecto de Supabase abrí **SQL Editor → New query**. Copiá **todo** el contenido de `supabase/setup.sql` y ejecutá **Run** usando el rol `postgres` del editor.
 
-Al terminar, la consulta devuelve **16 filas**: 15 tablas de la aplicación y `_prisma_migrations`. La columna `rls_activado` debe ser `true` para todas.
+Al terminar, la consulta devuelve **17 filas**: 16 tablas de la aplicación y `_prisma_migrations`. La columna `rls_activado` debe ser `true` para todas.
 
 Incluye:
 
@@ -12,6 +12,7 @@ Incluye:
 - Catálogo: `Product`, `ProductImage`, `Variant`, `PriceHistory`.
 - Fotografías optimizadas: `MediaAsset`, persistentes en PostgreSQL y sin acceso directo para los roles públicos de Supabase.
 - Operaciones: `Order`, `OrderItem`, `OrderHistory`, `StockMovement`.
+- Email de pedido: `OrderEmail`, con estado de envío y un registro por pedido. El celular de contacto se guarda en `Order` y la foto de portada en `Settings`.
 - Negocio: `Settings`, con identidad inicial SANTOS y recepción de pedidos deshabilitada.
 - Índices, claves foráneas, restricciones monetarias y protección contra stock negativo.
 - Registro de las migraciones para que `prisma migrate deploy` reconozca las tablas y no las vuelva a crear.
