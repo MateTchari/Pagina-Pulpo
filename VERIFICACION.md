@@ -1,5 +1,12 @@
 # Verificación del proyecto
 
+## Anular compras aceptadas por error — 16 de diciembre de 2026
+
+- Acción explícita **Anular venta y devolver stock** para pedidos confirmados, en preparación o completados. La confirmación identifica el pedido y explica el reintegro y la exclusión de ventas. Los pedidos pendientes muestran **Cancelar pedido**.
+- Se reutiliza la cancelación transaccional e idempotente: reintegra cada variante una sola vez y conserva pedido, importes, movimientos e historial con el administrador que anuló. Un pedido cancelado no puede volver a confirmarse. No se eliminan registros ni se procesa un reintegro de dinero.
+- TypeScript, trece pruebas unitarias y once de integración aprobados. Nuevo caso de compra completada con dos variantes, anulaciones simultáneas, reposición exacta, exclusión de ingresos/costos/unidades y Excel de estadísticas vacío.
+- Circuito de navegador aprobado: venta confirmada → preparación → completada → anulación, cancelar el diálogo sin cambios, aceptar la anulación, aviso visible y stock restaurado. El login de la prueba espera el arranque en frío del servidor local. No se modificaron pedidos reales.
+
 ## Cinta continua — 16 de diciembre de 2026
 
 - Reemplazada la disposición de dos filas por una cinta horizontal con movimiento lineal continuo. Dos grupos idénticos permiten cerrar el ciclo sin salto; la copia visual está oculta a lectores de pantalla.

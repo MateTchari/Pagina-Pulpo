@@ -458,7 +458,9 @@ export function OrderActions({
               if (
                 next === "CANCELLED" &&
                 !window.confirm(
-                  "¿Cancelar el pedido? Si descontó inventario, se reintegrarán las unidades.",
+                  status === "PENDING"
+                    ? `¿Cancelar el pedido #${id.slice(-8).toUpperCase()}?`
+                    : `¿Anular la venta #${id.slice(-8).toUpperCase()}? Se devolverán las unidades al stock y dejará de contar en las ventas. El pedido quedará cancelado y conservará su historial.`,
                 )
               )
                 return;
@@ -476,10 +478,14 @@ export function OrderActions({
           >
             {next === "CONFIRMED"
               ? "Confirmar y descontar stock"
-              : labels[next]}
+              : next === "CANCELLED"
+                ? status === "PENDING" ? "Cancelar pedido" : "Anular venta y devolver stock"
+                : next === "PREPARING" ? "Pasar a preparación"
+                  : next === "COMPLETED" ? "Marcar como completado" : labels[next]}
           </button>
         ))}
       </div>
+      {status === "CANCELLED" && <p className="success" role="status">Pedido cancelado. No cuenta en las ventas.</p>}
       {error && (
         <p className="error" role="alert">
           {error}

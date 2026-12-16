@@ -235,7 +235,7 @@ test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Ingresar al panel" }).click();
-  await expect(page).toHaveURL("/admin");
+  await expect(page).toHaveURL("/admin", { timeout: 20000 });
   await page.getByRole("link", { name: "Configuración", exact: true }).click();
   await page.getByLabel("Nombre comercial").fill("Estudio de prueba");
   await page.getByLabel("Habilitar pedidos").check();
@@ -411,8 +411,16 @@ test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2
   });
   expect(badOrigin.status()).toBe(403);
   await page.goto(`/admin/ventas/${order.id}`);
+  await expect(page.getByRole("button", { name: "Anular venta y devolver stock", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Pasar a preparación", exact: true }).click();
+  await page.getByRole("button", { name: "Marcar como completado", exact: true }).click();
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByRole("button", { name: "Anular venta y devolver stock", exact: true }).click();
+  expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe("COMPLETED");
+  expect((await db.variant.findUniqueOrThrow({ where: { sku: "BROWSER-M" } })).stock).toBe(8);
   page.once("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Cancelado", exact: true }).click();
+  await page.getByRole("button", { name: "Anular venta y devolver stock", exact: true }).click();
+  await expect(page.getByText("Pedido cancelado. No cuenta en las ventas.")).toBeVisible();
   await expect(page.getByText("Inventario descontado: No")).toBeVisible();
   expect(
     (await db.variant.findUniqueOrThrow({ where: { sku: "BROWSER-M" } })).stock,

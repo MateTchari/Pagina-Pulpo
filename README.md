@@ -72,7 +72,7 @@ Copiá `.env.example` a `.env` y completá URL PostgreSQL, secreto aleatorio lar
 5. Creá el pedido con nombre y email. Conservá su enlace privado de seguimiento.
 6. En Pedidos abrí el detalle y pulsá **Confirmar y descontar stock**.
 7. Verificá **8** unidades, movimiento **VENTA −2**, disponibilidad pública y estadísticas.
-8. Cancelar reintegra dos unidades una sola vez. Completado es un estado terminal.
+8. **Anular venta y devolver stock** reintegra dos unidades una sola vez, incluso si la compra se marcó como completada por error. La venta deja de sumar en estadísticas y el pedido conserva su historial como cancelado.
 
 ## Reglas del negocio
 
@@ -80,7 +80,7 @@ Copiá `.env.example` a `.env` y completá URL PostgreSQL, secreto aleatorio lar
 - Precio y costo se congelan **al crear el pedido**. Cambios posteriores no alteran esos importes.
 - Confirmar descuenta todas las líneas en una transacción serializable, con reintentos acotados y actualizaciones condicionales. Un error revierte todo.
 - Confirmaciones y cancelaciones repetidas no duplican movimientos. Checkout guarda UUID de idempotencia en sessionStorage para reintentos; un contenido distinto usa otra clave. Reutilizar una clave con otro contenido se rechaza.
-- Pendiente → confirmado/cancelado. Confirmado → preparando/cancelado. Preparando → completado/cancelado. Cancelado y completado son terminales.
+- Pendiente → confirmado/cancelado. Confirmado → preparando/cancelado. Preparando → completado/cancelado. Completado → cancelado para anular una venta. Cancelado es terminal y no se puede volver a confirmar; para una compra nueva se crea otro pedido.
 - Ninguna confirmación acredita un pago. Pago y entrega se coordinan manualmente; cobros, pasarela y facturación fiscal quedan pendientes.
 - Estadísticas excluyen pendientes y cancelados, usan fecha de confirmación en Argentina (UTC−3) e importes históricos. Cancelaciones reexpresan el período original.
 - Ganancia bruta no es ganancia neta: no incluye impuestos, comisiones, envío ni gastos operativos.

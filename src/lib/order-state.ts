@@ -10,6 +10,6 @@ export const transitions: Record<OrderStatus, OrderStatus[]> = {
   PENDING: ["CONFIRMED", "CANCELLED"],
   CONFIRMED: ["PREPARING", "CANCELLED"],
   PREPARING: ["COMPLETED", "CANCELLED"],
-  COMPLETED: [],
+  COMPLETED: ["CANCELLED"],
   CANCELLED: [],
 };

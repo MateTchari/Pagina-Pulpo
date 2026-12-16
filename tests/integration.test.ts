@@ -262,6 +262,42 @@ test("circuito 10 → pedido de 2 → confirmar → 8; historial inmutable y can
     ),
   );
 });
+test("anular una venta completada reintegra todas las variantes una sola vez y la excluye de estadísticas", async () => {
+  const product = await saveProduct({ ...base, slug: "anular-completada", variants: [
+    { ...base.variants[0], sku: "VOID-COMPLETE-M" },
+    { ...base.variants[0], size: "L", sku: "VOID-COMPLETE-L", price: 250, cost: 80 },
+  ] }, adminId);
+  const variants = await db.variant.findMany({ where: { productId: product.id }, orderBy: { sku: "asc" } });
+  for (const variant of variants) await adjustStock({ variantId: variant.id, quantity: 5, reason: "Ingreso" }, adminId);
+  const created = await createOrder({ ...buyer(), items: variants.map(v => ({ variantId: v.id, quantity: v.size === "M" ? 2 : 1 })) });
+  const order = await db.order.findUniqueOrThrow({ where: { publicToken: created.token } });
+  await changeOrderStatus(order.id, "CONFIRMED", adminId);
+  await changeOrderStatus(order.id, "PREPARING", adminId);
+  await changeOrderStatus(order.id, "COMPLETED", adminId);
+  const before = await statistics(new Date(0), new Date("2100-01-01"));
+  await Promise.all([changeOrderStatus(order.id, "CANCELLED", adminId), changeOrderStatus(order.id, "CANCELLED", adminId)]);
+  const after = await statistics(new Date(0), new Date("2100-01-01"));
+  assert.equal(before.revenue - after.revenue, 450);
+  assert.equal(before.cost - after.cost, 200);
+  assert.equal(before.orders - after.orders, 1);
+  assert.equal(before.units - after.units, 3);
+  for (const variant of variants) {
+    assert.equal((await db.variant.findUniqueOrThrow({ where: { id: variant.id } })).stock, 5);
+    assert.equal(await db.stockMovement.count({ where: { orderId: order.id, variantId: variant.id, reason: "CANCELACION" } }), 1);
+  }
+  const saved = await db.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
+  assert.equal(saved.status, "CANCELLED");
+  assert.equal(saved.stockDeducted, false);
+  assert.equal(saved.items.length, 2);
+  assert.equal(Number(saved.total), 450);
+  assert.equal(await db.orderHistory.count({ where: { orderId: order.id, status: "CANCELLED", actorId: adminId } }), 1);
+  const workbook = await readExcelFile(await createExcelExport({ productId: product.id, datasets: [{ key: "statistics", columns: ["revenue"] }] }));
+  const daily = workbook.find(s => s.sheet === "Estadísticas diarias");
+  assert.ok(daily);
+  assert.equal(daily.data.length, 1); // Only the headings remain; no cancelled sale.
+  await assert.rejects(() => changeOrderStatus(order.id, "CONFIRMED", adminId));
+});
+
 test("ventas concurrentes de la última unidad: solo una confirma", async () => {
   const p = await saveProduct(
     {

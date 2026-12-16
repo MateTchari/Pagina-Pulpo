@@ -163,7 +163,7 @@ test("producto valida variantes, unicidad y precisión monetaria", () => {
   );
 });
 test("estados terminales y transiciones válidas", () => {
-  assert.deepEqual(transitions.COMPLETED, []);
+  assert.deepEqual(transitions.COMPLETED, ["CANCELLED"]);
   assert.deepEqual(transitions.CANCELLED, []);
   assert.equal(transitions.PENDING.includes("COMPLETED"), false);
   assert.equal(transitions.PENDING.includes("CONFIRMED"), true);
