@@ -8,4 +8,4 @@
 - Personalización: nota libre de pedido; no hay recargos automáticos ni editor gráfico.
 - Impuestos, comisiones, envío y gastos operativos: fuera de los márgenes brutos; no se calcula ganancia neta ni cobros.
 - Infraestructura final, dominio, SMTP y copias de seguridad: definir antes de producción. Las fotos nuevas se guardan optimizadas en PostgreSQL y ocupan espacio de esa base; para catálogos grandes, evaluar almacenamiento de objetos. Las fotos antiguas locales requieren conservar su disco o una migración explícita.
-- Pendientes del PDF Página Santos: recibir las fotografías definitivas de portada y configurar la cuenta SMTP. La subida de portada y el email del pedido están implementados, pero la foto no fue adjuntada y no hay cuenta emisora configurada.
+- Del PDF Página Santos queda configurar la cuenta SMTP y probar entrega real. La fotografía de portada fue aportada por el usuario e incorporada al sitio; también puede reemplazarse desde Configuración.

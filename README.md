@@ -6,7 +6,7 @@ La aplicación funciona únicamente con la base de datos real. Se retiraron el c
 
 ## Cambios del cliente — diciembre de 2026
 
-Textos del PDF “Página Santos” aplicados al carrito, anuncio y sección El estudio; eliminado el cartel de la portada y corregida la cinta móvil para que no corte las frases. La imagen definitiva se carga en **Admin → Configuración → Foto de portada**; hasta cargarla se conserva el mockup identificado como provisorio.
+Textos del PDF “Página Santos” aplicados al carrito, anuncio y sección El estudio; eliminado el cartel de la portada y corregida la cinta móvil para que no corte las frases. La portada usa la fotografía real aportada por el cliente (`public/brand/santos-portada.jpg`), mostrando la imagen completa. Puede reemplazarse en **Admin → Configuración → Foto de portada**.
 
 El checkout permite celular opcional con código de país y validación de formato, visible en pedidos y exportable a Excel. Por indicación del usuario no se verifica por SMS ni se afirma que el número sea real.
 

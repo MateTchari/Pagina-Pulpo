@@ -39,20 +39,15 @@ export default async function Home() {
           </a>
         </div>
         <div
-          className="hero-art"
-          aria-label={s.heroImageUrl ? "Diseños SANTOS" : "Vista provisoria de remeras SANTOS"}
+          className="hero-art hero-photo-panel"
+          aria-label="Colección SANTOS"
         >
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
           <span className="art-index">SANTOS / ESTUDIO</span>
           <img
             className="santos-hero-photo"
-            src={s.heroImageUrl || "/brand/santos-shirts-v2.webp"}
-            alt={s.heroImageUrl ? "Fotografía de la colección SANTOS" : "Mockup provisorio de remeras SANTOS negra y blanca con el logo de la marca"}
+            src={s.heroImageUrl || "/brand/santos-portada.jpg"}
+            alt={s.heroImageUrl ? "Fotografía de la colección SANTOS" : "Remera negra Nación Santa, remera blanca Sacrificio Vivo y Santo y bolsa SANTOS sobre fondo beige"}
           />
-          {!s.heroImageUrl && <span className="art-label">
-            VISTA DE REFERENCIA · IMAGEN PROVISORIA
-          </span>}
         </div>
       </section>
       <div className="ticker">

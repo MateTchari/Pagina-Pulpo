@@ -1800,6 +1800,16 @@ td input[type="checkbox"] {
 .hero-art {
   background: #e6e3db;
 }
+.hero-art.hero-photo-panel {
+  background: #dfd5c4;
+  min-height: 0;
+}
+.hero-photo-panel .santos-hero-photo {
+  position: relative;
+  inset: auto;
+  height: auto;
+  object-fit: contain;
+}
 .santos-hero-photo {
   position: absolute;
   inset: 0;

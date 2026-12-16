@@ -1,5 +1,11 @@
 # Verificación del proyecto
 
+## Fotografía definitiva de portada — 16 de diciembre de 2026
+
+- Incorporada sin alterar la imagen original aportada por el usuario: `public/brand/santos-portada.jpg`, 1152 × 863 píxeles. Reemplaza el mockup predeterminado de portada; se conserva la posibilidad de elegir otra foto desde Configuración.
+- Retirada la leyenda de imagen provisoria y los círculos decorativos que quedaban visibles alrededor de la foto. La imagen conserva su proporción y se muestra completa, incluyendo ambas remeras y la bolsa.
+- TypeScript aprobado. Comprobación en Chromium a 1280 px y 390 px: imagen cargada, proporción original conservada y ausencia de recorte. Capturas locales en `test-results/portada-real-desktop.png` y `test-results/portada-real-mobile.png`.
+
 ## Cambios del PDF Página Santos — 16 de diciembre de 2026
 
 - Aplicados los textos solicitados en el anuncio, resumen del carrito y El estudio. Retirado el cartel “Diseñá tu forma…”. Cinta móvil reorganizada en dos columnas, conservando las cuatro frases y sus logos completos.
