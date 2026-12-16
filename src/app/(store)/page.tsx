@@ -55,7 +55,7 @@ export default async function Home() {
           {[false, true].map(duplicate => (
             <div className="ticker-group" aria-hidden={duplicate || undefined} key={String(duplicate)}>
               {["DISEÑOS PROPIOS", "EXPRESÁ TU ESTILO", "ENCONTRÁ TU FAVORITA", "HECHO PARA VOS"].map(text => (
-                <span className="ticker-item" key={text}><span>{text}</span><Brand mark light /></span>
+                <span className="ticker-item" key={text}><Brand mark light /><span>{text}</span></span>
               ))}
             </div>
           ))}

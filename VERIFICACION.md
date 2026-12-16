@@ -1,5 +1,10 @@
 # Verificación del proyecto
 
+## Espaciado uniforme de la cinta — 16 de diciembre de 2026
+
+- Secuencia logo → frase → logo → frase con una sola separación uniforme entre todos los elementos, incluida la unión entre las dos copias del bucle.
+- Comprobado en Chromium a 320, 390, 1280 y 1920 px: las ocho separaciones consecutivas, incluyendo el cambio de grupo, coinciden con diferencias de redondeo menores a 0,02 px. Sin desbordamiento de página. TypeScript aprobado.
+
 ## Anular compras aceptadas por error — 16 de diciembre de 2026
 
 - Acción explícita **Anular venta y devolver stock** para pedidos confirmados, en preparación o completados. La confirmación identifica el pedido y explica el reintegro y la exclusión de ventas. Los pedidos pendientes muestran **Cancelar pedido**.
