@@ -316,7 +316,7 @@ test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2
   await page.getByLabel("Celular de contacto").fill("+54 9 11 1234 5678");
   await expect(page.getByText("Pago y entrega a coordinar. Envío a cargo del comprador.", { exact: true })).toBeVisible();
   await page.getByLabel("Entiendo que el pedido requiere confirmación").check();
-  await page.getByRole("button", { name: "Crear pedido pendiente" }).click();
+  await page.getByRole("button", { name: "Continuar por WhatsApp", exact: true }).click();
   await expect(page).toHaveURL(/pedido\/[a-f0-9]{64}/);
   await expect(
     page.getByText("Pendiente de confirmación", { exact: true }).first(),
@@ -326,6 +326,18 @@ test("flujo completo desde formularios: producto, foto, 10 unidades, pedido de 2
     where: { publicToken: token },
   });
   expect(order.customerPhone).toBe("+5491112345678");
+  const whatsapp = page.getByRole("link", { name: "Enviar pedido por WhatsApp", exact: true });
+  await expect(whatsapp).toBeVisible();
+  const whatsappUrl = new URL((await whatsapp.getAttribute("href"))!);
+  expect(whatsappUrl.origin + whatsappUrl.pathname).toBe("https://wa.me/5491158066539");
+  const whatsappText = whatsappUrl.searchParams.get("text")!;
+  for (const text of ["Cliente navegador", "Remera navegador", "Negro", "Talle: M", "Cantidad: 2", "30.000,00", `/pedido/${token}`])
+    expect(whatsappText).toContain(text);
+  // Catalog edits after ordering must not change the WhatsApp order's prices.
+  await db.variant.update({ where: { sku: "BROWSER-M" }, data: { price: 99999 } });
+  await page.reload();
+  expect(await whatsapp.getAttribute("href")).toBe(whatsappUrl.toString());
+  await db.variant.update({ where: { sku: "BROWSER-M" }, data: { price: 15000 } });
   await expect(page.getByText("Enviamos el número de pedido", { exact: false })).toHaveCount(0);
   expect(
     (await db.variant.findUniqueOrThrow({ where: { sku: "BROWSER-M" } })).stock,

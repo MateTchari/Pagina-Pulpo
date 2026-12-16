@@ -12,6 +12,10 @@ El checkout permite celular opcional con código de país y validación de forma
 
 Email de solicitud con número, resumen y enlace privado: código preparado y registro persistente por pedido. Requiere configurar una cuenta SMTP antes de enviar correos reales. Ver [configuración del correo de pedidos](docs/CORREO_PEDIDOS.md). Una falla del correo no impide registrar el pedido ni muestra una confirmación falsa de envío.
 
+## Pedido por WhatsApp
+
+Al completar el checkout se guarda el pedido pendiente y aparece **Enviar pedido por WhatsApp**, dirigido al **+54 9 11 5806-6539**. El mensaje contiene número de pedido, comprador, celular si fue ingresado, productos, variantes/colores, talles, cantidades, precios unitarios, subtotales, total, notas y enlace de seguimiento. Los importes se toman del pedido guardado, no del carrito ni de los precios actuales del catálogo. Abrir WhatsApp prepara el mensaje; el comprador debe tocar **Enviar**. No se registra automáticamente una venta ni un pago, y las pruebas no envían mensajes al número real.
+
 ## Acceso al administrador
 
 En **Productos → Eliminar** se pueden borrar definitivamente productos sin pedidos, movimientos ni stock. Se eliminan sus variantes, fotos asociadas e historial de precios. Si hay historial operativo, se rechaza el borrado y se puede usar **Despublicar** para retirarlos de la tienda sin alterar ventas ni inventario. Los archivos de imagen se conservan porque también pueden estar usados como logo o en otros productos.

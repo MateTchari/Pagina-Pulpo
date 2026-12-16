@@ -4,8 +4,28 @@ import { margins } from "../src/lib/money";
 import { addLine, type CartLine } from "../src/lib/cart";
 import { checkoutSchema, productSchema, contactPhoneSchema } from "../src/lib/validation";
 import { orderEmailContent } from "../src/lib/order-email";
+import { orderWhatsAppUrl } from "../src/lib/order-whatsapp";
 import { transitions } from "../src/lib/order-state";
 import { databaseUrl } from "../src/lib/database-url";
+
+test("WhatsApp incluye todo el pedido, importes históricos y destino exacto sin perder caracteres", () => {
+  const order = {
+    id: "order-12345678", publicToken: "a".repeat(64), customerName: "María & José", customerPhone: "+5491112345678", note: "Bolsa para regalo + etiqueta #1",
+    status: "PENDING" as const, currency: "ARS", total: "52345.67",
+    items: [
+      { productName: "Remera Nación Santa", color: "Negro", size: "XL", quantity: 2, unitPrice: "26000", subtotal: "52000" },
+      { productName: "Tote bag & diseño", color: "Crudo", size: "Único", quantity: 1, unitPrice: "345.67", subtotal: "345.67" },
+    ],
+  };
+  const link = new URL(orderWhatsAppUrl(order, "https://santos-concept.vercel.app"));
+  assert.equal(link.origin, "https://wa.me");
+  assert.equal(link.pathname, "/5491158066539");
+  const message = link.searchParams.get("text")!;
+  for (const content of ["#12345678", "María & José", "+5491112345678", "Nación Santa", "Talle: XL", "Cantidad: 2", "52.000,00", "Tote bag & diseño", "Talle: Único", "345,67", "TOTAL DE PRODUCTOS: $", "52.345,67", "Bolsa para regalo + etiqueta #1", `/pedido/${order.publicToken}`])
+    assert.ok(message.includes(content), content);
+  assert.throws(() => orderWhatsAppUrl(order, "javascript:alert(1)"));
+  assert.throws(() => orderWhatsAppUrl(order, "https://usuario:clave@example.com"));
+});
 
 test("celular de contacto normaliza formato sin afirmar que está verificado", () => {
   assert.equal(contactPhoneSchema.parse("+54 (9) 11 1234-5678"), "+5491112345678");

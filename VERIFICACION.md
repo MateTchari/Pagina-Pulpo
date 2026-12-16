@@ -1,5 +1,12 @@
 # Verificación del proyecto
 
+## Continuación del pedido por WhatsApp — 16 de diciembre de 2026
+
+- Agregado el paso “Continuar por WhatsApp” en checkout y el enlace “Enviar pedido por WhatsApp” al terminar de registrar el pedido. Destino fijo solicitado: +54 9 11 5806-6539.
+- Mensaje con número, nombre y celular de contacto, productos, variantes/colores, talles, cantidades, precios unitarios, subtotales, total en la moneda del pedido, notas y enlace privado de seguimiento. Usa las líneas e importes históricos del pedido. No incorpora costos ni márgenes internos.
+- Abrir el chat prepara el mensaje: el comprador debe tocar Enviar en WhatsApp. No se afirma que el mensaje fue entregado ni se confirma una venta o un cobro automáticamente.
+- Doce pruebas unitarias aprobadas: destino exacto, múltiples productos, caracteres especiales, notas e importes decimales. Circuito de navegador aprobado, incluyendo contenido del enlace y conservación del precio histórico después de modificar el catálogo, más stock, confirmación, Excel y cancelación. No se abrió el chat ni se enviaron mensajes reales durante las pruebas.
+
 ## Fotografía definitiva de portada — 16 de diciembre de 2026
 
 - Incorporada sin alterar la imagen original aportada por el usuario: `public/brand/santos-portada.jpg`, 1152 × 863 píxeles. Reemplaza el mockup predeterminado de portada; se conserva la posibilidad de elegir otra foto desde Configuración.

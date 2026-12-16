@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { labels } from "@/lib/order-state";
 import { money } from "@/lib/money";
 import { Badge } from "@/components/ui";
+import { MessageCircle, ArrowUpRight } from "lucide-react";
+import { orderWhatsAppUrl } from "@/lib/order-whatsapp";
 export const metadata = { robots: { index: false, follow: false } };
 export default async function OrderPage({
   params,
@@ -19,6 +21,10 @@ export default async function OrderPage({
       total: true,
       currency: true,
       createdAt: true,
+      publicToken: true,
+      customerName: true,
+      customerPhone: true,
+      note: true,
       confirmationEmail: { select: { sentAt: true } },
       items: {
         select: {
@@ -36,6 +42,9 @@ export default async function OrderPage({
     },
   });
   if (!o) notFound();
+  const whatsappUrl = orderWhatsAppUrl({ ...o, total: o.total.toString(), items: o.items.map(item => ({
+    ...item, unitPrice: item.unitPrice.toString(), subtotal: item.unitPrice.mul(item.quantity).toString(),
+  })) }, process.env.NEXT_PUBLIC_APP_URL!);
   return (
     <section className="section narrow">
       <span className="eyebrow">SEGUIMIENTO DEL PEDIDO</span>
@@ -62,6 +71,14 @@ export default async function OrderPage({
           <strong>{money(o.total, o.currency)}</strong>
         </div>
       </div>
+      <section className="panel form-stack" aria-label="Continuar por WhatsApp">
+        <h2>{o.status === "PENDING" ? "Coordinemos por WhatsApp." : "¿Querés consultar por tu pedido?"}</h2>
+        <p>El mensaje incluye los productos, variantes, talles, cantidades y el total. Abrí WhatsApp y tocá Enviar para mandarlo al +54 9 11 5806-6539.</p>
+        <a className="button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+          <MessageCircle size={19} /> {o.status === "PENDING" ? "Enviar pedido por WhatsApp" : "Consultar pedido por WhatsApp"} <ArrowUpRight size={18} />
+        </a>
+        <p className="fine-print">El pedido ya está registrado. Abrir WhatsApp no confirma la venta ni registra un pago.</p>
+      </section>
       <p className="notice">
         {o.confirmationEmail?.sentAt && <>Enviamos el número de pedido y este enlace a tu email. Revisá también la carpeta de spam. </>}
         Conservá este enlace privado para consultar el estado. El pedido no

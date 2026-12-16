@@ -160,9 +160,8 @@ export function CartView({
               <textarea name="note" maxLength={2000} rows={3} />
             </label>
             <p className="notice">
-              El pedido queda pendiente. El estudio coordinará con vos la
-              confirmación, el pago y la entrega. No estás realizando un pago en
-              esta página.
+              Guardamos tu pedido y preparamos el detalle para que lo envíes por WhatsApp.
+              La confirmación, el pago y la entrega se coordinan con SANTOS.
             </p>
             <label className="check">
               <input type="checkbox" required />
@@ -196,7 +195,7 @@ export function CartView({
             disabled={busy || !enabled}
             className="button wide"
           >
-            {busy ? "Registrando…" : "Crear pedido pendiente"}
+            {busy ? "Preparando pedido…" : "Continuar por WhatsApp"}
             <ArrowUpRight size={18} />
           </button>
         ) : (
