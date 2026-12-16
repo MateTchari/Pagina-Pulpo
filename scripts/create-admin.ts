@@ -4,20 +4,24 @@ import { stdin, stdout } from "node:process";
 import { hashPassword } from "better-auth/crypto";
 import { createDb } from "../src/lib/db";
 import { z } from "zod";
+import { parseArgs } from "node:util";
+import { adminPasswordSchema, ADMIN_PASSWORD_MIN_LENGTH, ADMIN_PASSWORD_MAX_LENGTH } from "../src/lib/password-policy";
 async function main() {
+  const { values } = parseArgs({ options: { email: { type: "string" }, name: { type: "string" } } });
   const rl = createInterface({ input: stdin, output: stdout });
   const email = z
     .email()
     .parse(
-      (await rl.question("Email del administrador: ")).trim().toLowerCase(),
+      (values.email ?? await rl.question("Email del administrador: ")).trim().toLowerCase(),
     );
-  const name = (await rl.question("Nombre: ")).trim() || "Administrador";
+  const name = (values.name ?? await rl.question("Nombre: ")).trim() || "Administrador";
   rl.close();
   if (!stdin.isTTY)
     throw new Error(
       "Usá una terminal interactiva para ingresar la contraseña.",
     );
-  stdout.write("Contraseña (12 a 128 caracteres, oculta): ");
+  stdout.write(`Crear administrador: ${name} <${email}>\n`);
+  stdout.write(`Contraseña (${ADMIN_PASSWORD_MIN_LENGTH} a ${ADMIN_PASSWORD_MAX_LENGTH} caracteres, oculta): `);
   const password = await new Promise<string>((resolve) => {
     let value = "";
     stdin.setRawMode(true);
@@ -39,7 +43,7 @@ async function main() {
     };
     stdin.on("data", onData);
   });
-  z.string().min(12).max(128).parse(password);
+  adminPasswordSchema.parse(password);
   const db = createDb();
   try {
     const id = crypto.randomUUID();

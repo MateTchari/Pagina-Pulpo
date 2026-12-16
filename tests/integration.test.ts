@@ -32,7 +32,7 @@ const { createExcelExport } = await import("../src/lib/excel-export");
 const { default: readExcelFile } = await import("read-excel-file/node");
 const { sendOrderEmail } = await import("../src/lib/order-email");
 const adminId = crypto.randomUUID();
-const password = crypto.randomUUID() + "!aB1";
+const password = crypto.randomUUID().replaceAll("-", "").slice(0, 8);
 const base = {
   name: "Remera prueba",
   slug: "remera-prueba",

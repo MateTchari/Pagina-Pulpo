@@ -55,7 +55,7 @@ npm run admin:create
 npm run dev
 ```
 
-Abrí http://localhost:3000 y http://localhost:3000/admin/login. El alta administrativa pide email, nombre y contraseña **oculta**, de 12 a 128 caracteres. No hay credenciales fijas ni registro público. Ejecutá el comando otra vez para otro administrador. La recuperación de contraseña requiere mantenimiento autorizado; no hay emails de recuperación automáticos.
+Abrí http://localhost:3000 y http://localhost:3000/admin/login. El alta administrativa pide email, nombre y contraseña **oculta**, de 8 a 128 caracteres. Se pueden precargar los datos con `npm run admin:create:production -- --email=EMAIL --name=NOMBRE`. No hay credenciales fijas ni registro público. Ejecutá el comando otra vez para otro administrador. La recuperación de contraseña requiere mantenimiento autorizado; no hay emails de recuperación automáticos.
 
 `setup` genera `.env` con secretos aleatorios y conserva un archivo existente. No compartas `.env`, `.local/` ni `uploads/` públicamente. No uses PostgreSQL embebido en producción.
 

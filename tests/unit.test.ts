@@ -7,6 +7,14 @@ import { orderEmailContent } from "../src/lib/order-email";
 import { orderWhatsAppUrl } from "../src/lib/order-whatsapp";
 import { transitions } from "../src/lib/order-state";
 import { databaseUrl } from "../src/lib/database-url";
+import { adminPasswordSchema } from "../src/lib/password-policy";
+
+test("clave administrativa admite de 8 a 128 caracteres", () => {
+  assert.equal(adminPasswordSchema.safeParse("a".repeat(7)).success, false);
+  assert.equal(adminPasswordSchema.safeParse("a".repeat(8)).success, true);
+  assert.equal(adminPasswordSchema.safeParse("a".repeat(128)).success, true);
+  assert.equal(adminPasswordSchema.safeParse("a".repeat(129)).success, false);
+});
 
 test("WhatsApp incluye todo el pedido, importes históricos y destino exacto sin perder caracteres", () => {
   const order = {

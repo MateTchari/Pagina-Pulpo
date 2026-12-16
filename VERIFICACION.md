@@ -1,5 +1,10 @@
 # Verificación del proyecto
 
+## Contraseña administrativa — 16 de diciembre de 2026
+
+- Mínimo de 8 caracteres y máximo de 128, compartidos por el alta de administradores y Better Auth. El comando permite precargar email/nombre y sigue leyendo la contraseña oculta desde una terminal interactiva.
+- TypeScript y trece pruebas unitarias aprobados, incluidos los límites 7/8/128/129. Diez pruebas de integración aprobadas con una cuenta administrativa de pruebas cuya contraseña tiene exactamente ocho caracteres, verificando login, rechazo de contraseña incorrecta, logout y límites de intentos.
+
 ## Continuación del pedido por WhatsApp — 16 de diciembre de 2026
 
 - Agregado el paso “Continuar por WhatsApp” en checkout y el enlace “Enviar pedido por WhatsApp” al terminar de registrar el pedido. Destino fijo solicitado: +54 9 11 5806-6539.

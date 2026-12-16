@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { db } from "./db";
+import { ADMIN_PASSWORD_MIN_LENGTH, ADMIN_PASSWORD_MAX_LENGTH } from "./password-policy";
 function createAuth() {
   return betterAuth({
     database: prismaAdapter(db, { provider: "postgresql" }),
@@ -9,7 +10,8 @@ function createAuth() {
     emailAndPassword: {
       enabled: true,
       disableSignUp: true,
-      minPasswordLength: 12,
+      minPasswordLength: ADMIN_PASSWORD_MIN_LENGTH,
+      maxPasswordLength: ADMIN_PASSWORD_MAX_LENGTH,
     },
     session: { expiresIn: 60 * 60 * 8, updateAge: 60 * 30 },
     rateLimit: {

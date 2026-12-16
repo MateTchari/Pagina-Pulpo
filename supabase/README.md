@@ -51,7 +51,7 @@ Este archivo está ignorado por Git. No lo subas ni compartas su contenido. En l
 npm run admin:create:production
 ```
 
-Ingresá email, nombre y una contraseña propia de 12 a 128 caracteres; la contraseña se escribe oculta. El comando crea el usuario en la base online indicada y conserva la configuración local de desarrollo. No hay credenciales predeterminadas ni registro público.
+Ingresá email, nombre y una contraseña propia de 8 a 128 caracteres; la contraseña se escribe oculta. El comando crea el usuario en la base online indicada y conserva la configuración local de desarrollo. No hay credenciales predeterminadas ni registro público.
 
 Abrí `https://TU-DOMINIO/admin/login`, ingresá y revisá Configuración para elegir moneda y habilitar pedidos. Después creá tus productos y cargá existencias desde Inventario.
 
