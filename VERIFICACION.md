@@ -1,5 +1,11 @@
 # Verificación del proyecto
 
+## Movimiento sutil en la tienda — 16 de diciembre de 2026
+
+- Entrada suave de portada (10 px, 650 ms), aparición de secciones/productos al entrar en pantalla (14 px, una sola vez) y pequeños movimientos de flechas al pasar el mouse en equipos con puntero preciso. La cinta sigue como única animación permanente.
+- Efectos limitados a la tienda, sin apariciones en formularios ni administración. Los observadores se limpian al navegar; contenido inicialmente visible sin JavaScript y preferencia de movimiento reducido respetada.
+- TypeScript aprobado. Comprobación real en Chromium a 390 y 1280 px: entrada, revelado al hacer scroll, ausencia de desbordamiento, contenido visible con movimiento reducido y sin JavaScript. Verificada navegación interna Colección → Inicio y respuesta discreta al hover.
+
 ## Espaciado uniforme de la cinta — 16 de diciembre de 2026
 
 - Secuencia logo → frase → logo → frase con una sola separación uniforme entre todos los elementos, incluida la unión entre las dos copias del bucle.
