@@ -1916,6 +1916,7 @@ td input[type="checkbox"] {
   background-size: 100% 1px;
 }
 .storefront .hero h1 em {
+  background-position: left calc(100% - 0.16em);
   animation: store-line-draw 1100ms ease 250ms both;
 }
 .storefront .santos-hero-photo {
